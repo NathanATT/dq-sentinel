@@ -14,16 +14,20 @@ from dq_sentinel.generate.incidents import (
     decoy_events,
     decoy_rows,
     ground_truth_frame,
+    stress_plan,
 )
 from dq_sentinel.generate.simulate import simulate
 
 
 def build_dataset(out: Path, seed: int = SEED, profile: str = "standard") -> dict[str, int]:
-    if profile != "standard":
+    if profile not in ("standard", "stress"):
         raise ValueError(f"Unknown profile: {profile}")
     world = simulate(seed, START_DATE, DAYS, decoy_events())
     files = split_into_files(world, np.random.default_rng(seed + 1))
-    incidents = Planter(files, np.random.default_rng(seed + 2)).plant(STANDARD_PLAN)
+    plan = STANDARD_PLAN
+    if profile == "stress":
+        plan = stress_plan(files, np.random.default_rng(seed + 3))
+    incidents = Planter(files, np.random.default_rng(seed + 2)).plant(plan)
     truth = ground_truth_frame(incidents + decoy_rows())
     write_dataset(out, files, truth)
     return {

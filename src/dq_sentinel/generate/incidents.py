@@ -299,5 +299,99 @@ class Planter:
         )  # fmt: skip
 
 
+# Types that leave the file loadable, so they can share a store-day with another incident.
+OVERLAPPABLE = [
+    "duplicate_file",
+    "price_error",
+    "null_products",
+    "unknown_products",
+    "timezone_shift",
+    "stock_miskey",
+    "waste_unit",
+]
+STANDALONE = ["missing_feed", "schema_drift", "late_file", "unit_change"]
+POPULAR_PRODUCTS = ["P01", "P02", "P16", "P11", "P22"]
+COUNTED_INGREDIENTS = ["I01", "I08", "I10", "I14", "I20", "I22"]
+WASTED_INGREDIENTS = ["I15", "I16", "I17", "I19", "I22", "I21"]
+
+
+def stress_plan(files: list[LandingFile], rng: np.random.Generator, extra: int = 24) -> list[Plan]:
+    """The standard plan plus `extra` random incidents, some on the same store-day as others."""
+    index = {(f.business_date, f.name): f for f in files}
+    decoy_days = {
+        (e.start + timedelta(days=k), e.store_id)
+        for _, e, _ in DECOYS
+        for k in range((e.end - e.start).days + 1)
+    }
+    first = min(f.business_date for f in files) + timedelta(days=28)
+    last = max(f.business_date for f in files)
+    days = [first + timedelta(days=k) for k in range((last - first).days + 1)]
+    used: dict[tuple[date, str], list[str]] = {}
+    blocked: set[tuple[date, str]] = set()
+    for p in STANDARD_PLAN:
+        if p.target in ALL_STORES:
+            used.setdefault((p.day, p.target), []).append(p.type)
+            if p.type in ("missing_feed", "schema_drift"):
+                blocked.add((p.day, p.target))
+                blocked.add((p.day + timedelta(days=1), p.target))
+
+    plan = list(STANDARD_PLAN)
+    while len(plan) < len(STANDARD_PLAN) + extra:
+        if used and rng.random() < 0.4:
+            day, store = sorted(used)[int(rng.integers(0, len(used)))]
+            kind = str(rng.choice(OVERLAPPABLE))
+            if kind in used[(day, store)]:
+                continue
+        else:
+            day = days[int(rng.integers(0, len(days)))]
+            store = ALL_STORES[int(rng.integers(0, len(ALL_STORES)))]
+            kind = str(rng.choice(OVERLAPPABLE + STANDALONE))
+        if (day, store) in decoy_days or (day, store) in blocked:
+            continue
+        if kind in STANDALONE and (day, store) in used:
+            continue
+        p = _random_plan(kind, day, store, index, rng)
+        if p is None:
+            continue
+        plan.append(p)
+        used.setdefault((day, store), []).append(kind)
+        if kind in ("missing_feed", "schema_drift"):
+            blocked |= {(day, store), (day + timedelta(days=1), store)}
+    return plan
+
+
+def _random_plan(
+    kind: str, day: date, store: str, index: dict, rng: np.random.Generator
+) -> Plan | None:
+    pick = lambda xs: xs[int(rng.integers(0, len(xs)))]  # noqa: E731
+    if kind == "duplicate_file":
+        return Plan(kind, day, store)
+    if kind == "price_error":
+        return Plan(kind, day, store, {"product": pick(POPULAR_PRODUCTS)})
+    if kind in ("null_products", "unknown_products"):
+        return Plan(kind, day, store, {"share": 0.06})
+    if kind == "timezone_shift":
+        return Plan(kind, day, store)
+    if kind == "stock_miskey":
+        return Plan(kind, day, store, {"ingredient": pick(COUNTED_INGREDIENTS)})
+    if kind == "waste_unit":
+        waste = index[(day, "waste_log.csv")].frame
+        have = set(waste.loc[waste["store_id"] == store, "ingredient_id"])
+        options = [i for i in WASTED_INGREDIENTS if i in have]
+        return Plan(kind, day, store, {"ingredient": pick(options)}) if options else None
+    if kind == "missing_feed":
+        return Plan(kind, day, store, {"days": 1})
+    if kind == "schema_drift":
+        return Plan(kind, day, store, {"rename": ("unit_price_cents", "price_cents")})
+    if kind == "late_file":
+        return Plan(kind, day, store, {"minutes_late": int(rng.integers(10, 230))})
+    if kind == "unit_change":
+        deliveries = index[(day, "deliveries.csv")].frame
+        kg = deliveries[deliveries["unit"] == "kg"]
+        suppliers = sorted(kg["supplier_id"].unique())
+        return Plan(kind, day, pick(suppliers)) if suppliers else None
+    raise ValueError(kind)
+
+
 def ground_truth_frame(incidents: list[Incident]) -> pd.DataFrame:
     return pd.DataFrame([i.row() for i in incidents])
