@@ -39,6 +39,11 @@ CREATE TABLE IF NOT EXISTS stg_waste_log (
 CREATE TABLE IF NOT EXISTS daily_store_kpis (
     business_date DATE, store_id TEXT, revenue_cents BIGINT, covers INTEGER,
     avg_ticket_cents DOUBLE, food_cost_pct DOUBLE, waste_pct DOUBLE);
+
+CREATE TABLE IF NOT EXISTS check_result (
+    run_date DATE, check_id TEXT, source TEXT, kind TEXT, scope TEXT, status TEXT,
+    observed DOUBLE, expected TEXT, failed_rows INTEGER, total_rows INTEGER,
+    message TEXT, sample_json TEXT);
 """
 
 REFERENCE_TABLES = ("stores", "suppliers", "ingredients", "products", "recipes")
