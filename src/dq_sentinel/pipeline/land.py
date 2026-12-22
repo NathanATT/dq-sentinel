@@ -130,23 +130,21 @@ def land_day(
 
 
 def _load_file(con: duckdb.DuckDBPyConnection, path: Path, day: date, result: LandedFile) -> None:
-    raw = f"read_csv('{path}', all_varchar=true, header=true)"
-    result.columns = [row[0] for row in con.execute(f"DESCRIBE SELECT * FROM {raw}").fetchall()]
-    result.row_count = con.execute(f"SELECT count(*) FROM {raw}").fetchone()[0]
+    raw = pd.read_csv(path, dtype=str, keep_default_na=False, na_values=[""])
+    result.columns = list(raw.columns)
+    result.row_count = len(raw)
     wanted = STAGING[result.source]
     missing = [c for c in wanted if c not in result.columns]
     if missing:
         result.note = "missing columns: " + ", ".join(missing)
         return
-    select = ", ".join(
-        f"TRY_CAST({col} AS {typ}) AS {col}"
-        for col, typ in wanted.items()
-        if col not in DATE_COLUMNS
-    )
-    columns = ", ".join(c for c in wanted if c not in DATE_COLUMNS)
+    cols = [c for c in wanted if c not in DATE_COLUMNS]
+    select = ", ".join(f"TRY_CAST({c} AS {wanted[c]}) AS {c}" for c in cols)
+    con.register("raw_file", raw.astype(object).where(raw.notna(), None))
     con.execute(
-        f"INSERT INTO stg_{result.source} (business_date, {columns}, file) "
-        f"SELECT ?::DATE, {select}, ? FROM {raw}",
+        f"INSERT INTO stg_{result.source} (business_date, {', '.join(cols)}, file) "
+        f"SELECT ?::DATE, {select}, ? FROM raw_file",
         [day, result.file],
     )
+    con.unregister("raw_file")
     result.loaded = True
