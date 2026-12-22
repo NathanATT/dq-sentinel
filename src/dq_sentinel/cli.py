@@ -2,13 +2,23 @@
 
 from __future__ import annotations
 
+import json
+from datetime import date
 from pathlib import Path
 
 import typer
 
-app = typer.Typer(help="dq-sentinel: data quality monitoring with root-cause tracing.")
+app = typer.Typer(
+    help="dq-sentinel: data quality monitoring with root-cause tracing.",
+    no_args_is_help=True,
+)
 
 DEFAULT_DATA = Path("data")
+DEFAULT_OUT = Path("out")
+
+
+def _db(profile: str, db: Path | None) -> Path:
+    return db or DEFAULT_OUT / profile / "dq.duckdb"
 
 
 @app.command()
@@ -31,6 +41,87 @@ def generate(
     counts = build_dataset(out, profile=profile)
     summary = ", ".join(f"{k} {v:,}" for k, v in counts.items())
     typer.echo(f"Wrote {out}: {summary}")
+
+
+@app.command()
+def run(
+    profile: str = typer.Option("standard", help="Dataset profile to replay."),
+    data: Path = typer.Option(None, help="Dataset folder (default data/<profile>)."),
+    db: Path = typer.Option(None, help="DuckDB file to write (default out/<profile>/dq.duckdb)."),
+    start: str = typer.Option(None, "--from", help="First business date, YYYY-MM-DD."),
+    end: str = typer.Option(None, "--to", help="Last business date, YYYY-MM-DD."),
+) -> None:
+    """Replay the daily pipeline and the monitor, one business day at a time."""
+    from dq_sentinel.config import START_DATE
+    from dq_sentinel.replay import replay
+
+    data = data or DEFAULT_DATA / profile
+    if not (data / "landing_manifest.csv").exists():
+        raise typer.BadParameter(f"No dataset in {data}. Run `dqs generate` first.")
+    s = replay(
+        data,
+        _db(profile, db),
+        date.fromisoformat(start) if start else START_DATE,
+        date.fromisoformat(end) if end else None,
+    )
+    tiers = ", ".join(f"{s.incidents.get(t, 0)} {t}" for t in ("explained", "probable", "review"))
+    typer.echo(
+        f"Replayed {s.days} days: {s.files_landed} files loaded, {s.files_missing} missing, "
+        f"{s.checks_run:,} check results ({s.checks_failed} failed), "
+        f"{s.metric_alerts} metric alerts.\n"
+        f"Incidents: {tiers}.\n"
+        f"Took {s.seconds:.1f} s. Results in {_db(profile, db)}"
+    )
+
+
+@app.command()
+def incidents(
+    profile: str = typer.Option("standard"),
+    db: Path = typer.Option(None),
+    tier: str = typer.Option(None, help="Only this tier: explained, probable or review."),
+) -> None:
+    """List incidents."""
+    import duckdb
+
+    con = duckdb.connect(str(_db(profile, db)), read_only=True)
+    sql = "SELECT incident_id, tier, coalesce(root_cause_check_id, '-'), headline FROM incident"
+    rows = con.execute(
+        sql + (" WHERE tier = ?" if tier else "") + " ORDER BY incident_id",
+        [tier] if tier else [],
+    ).fetchall()
+    for iid, t, cause, headline in rows:
+        typer.echo(f"{iid:<14} {t:<10} {cause:<34} {headline}")
+
+
+@app.command()
+def explain(
+    incident_id: str = typer.Argument(..., help="For example 20260204-S1."),
+    profile: str = typer.Option("standard"),
+    db: Path = typer.Option(None),
+) -> None:
+    """Print an incident's report and the evidence behind it."""
+    import duckdb
+
+    con = duckdb.connect(str(_db(profile, db)), read_only=True)
+    row = con.execute(
+        "SELECT report_md, candidates, run_date, store_id FROM incident WHERE incident_id = ?",
+        [incident_id],
+    ).fetchone()
+    if row is None:
+        raise typer.BadParameter(f"No incident {incident_id}. Try `dqs incidents`.")
+    report, candidates, run_date, store = row
+    typer.echo(report)
+    flagged = con.execute(
+        """SELECT check_id, status, message FROM check_result
+           WHERE run_date = ? AND scope IN (?, 'ALL') AND status IN ('warn', 'fail')
+           ORDER BY check_id""",
+        [run_date, store],
+    ).fetchall()
+    typer.echo("Checks flagged that day:")
+    for check_id, status, message in flagged:
+        mark = "*" if check_id in json.loads(candidates) else " "
+        typer.echo(f" {mark} {status:<4} {check_id}: {message}")
+    typer.echo("(* = counted as a possible cause)")
 
 
 if __name__ == "__main__":

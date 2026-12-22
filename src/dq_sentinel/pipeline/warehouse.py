@@ -53,6 +53,10 @@ CREATE TABLE IF NOT EXISTS incident (
     incident_id TEXT, run_date DATE, store_id TEXT, tier TEXT, confidence TEXT,
     root_cause_check_id TEXT, owner TEXT, headline TEXT, metrics_moved INTEGER,
     candidates TEXT, linked_alerts TEXT, report_md TEXT);
+
+CREATE TABLE IF NOT EXISTS run_log (
+    business_date DATE, files_landed INTEGER, files_missing INTEGER, checks_run INTEGER,
+    checks_warned INTEGER, checks_failed INTEGER, metric_alerts INTEGER, incidents INTEGER);
 """
 
 REFERENCE_TABLES = ("stores", "suppliers", "ingredients", "products", "recipes")
@@ -67,6 +71,17 @@ def connect(path: Path | str = ":memory:") -> duckdb.DuckDBPyConnection:
     con.execute("SET threads TO 1")  # identical results on every machine
     con.execute(SCHEMA)
     return con
+
+
+def save_copy(con: duckdb.DuckDBPyConnection, path: Path) -> None:
+    """Write an in-memory warehouse to a DuckDB file, replacing any old one."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    for p in (path, path.with_suffix(path.suffix + ".wal")):
+        if p.exists():
+            p.unlink()
+    con.execute(f"ATTACH '{path}' AS saved")
+    con.execute("COPY FROM DATABASE memory TO saved")
+    con.execute("DETACH saved")
 
 
 def load_reference(con: duckdb.DuckDBPyConnection, data_dir: Path) -> None:
