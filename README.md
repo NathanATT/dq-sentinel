@@ -5,6 +5,8 @@ against a data contract, watches the dashboard numbers at the end of the pipelin
 days, and when a number moves it walks the lineage back upstream to name the most likely cause,
 in a short report a manager can act on.
 
+![Scorecard preview: incident counts, data quality by source and day, and each store's revenue with incidents marked](docs/scorecard-preview.svg)
+
 It runs offline on DuckDB with no API keys. A seeded synthetic dataset plants 24 data incidents
 and 4 real business changes (a promotion week, a public holiday, a closure, a broken coffee
 machine) that it must **not** blame on the data. On the standard dataset it catches all 24,
@@ -197,7 +199,7 @@ dqs run                      # replay 90 days -> out/standard/dq.duckdb
 dqs eval --strict            # score against the ground truth -> eval/results-standard.md
 dqs incidents                # list incidents
 dqs explain 20260207-S2      # one report, with every check flagged that day
-dqs report                   # out/standard/scorecard.html
+dqs report                   # out/standard/scorecard.html (add --preview x.svg for a picture)
 dqs dictionary               # docs/data-dictionary.md
 pytest -q
 ```
@@ -205,7 +207,7 @@ pytest -q
 Add `--profile stress` to `generate`, `run` and `eval` for the harder dataset. Every threshold is
 in [config.py](src/dq_sentinel/config.py). CI runs lint and tests, checks the generator is
 reproducible byte for byte, replays both datasets, enforces the goals, and fails if the committed
-results, scorecard or dictionary differ from a fresh run.
+results, scorecard, preview or dictionary differ from a fresh run.
 
 ## Limitations and trade-offs
 

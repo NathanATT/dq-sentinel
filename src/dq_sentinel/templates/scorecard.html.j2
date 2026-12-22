@@ -63,10 +63,7 @@
   <div class="card">
     {{ heatmap }}
     <div class="legend">
-      <span><i style="background:#cfe8d5"></i>every check passed</span>
-      <span><i style="background:#f3e3a2"></i>a warning</span>
-      <span><i style="background:#f2b880"></i>some failures</span>
-      <span><i style="background:#e07a6f"></i>many failures</span>
+      {% for color, text in levels %}<span><i style="background:{{ color }}"></i>{{ text }}</span>{% endfor %}
     </div>
   </div>
 

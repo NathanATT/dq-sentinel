@@ -41,17 +41,11 @@ jobs:
         run: |
           dqs run
           dqs eval --strict
-          dqs report --out docs/scorecard.html
+          dqs report --out docs/scorecard.html --preview docs/scorecard-preview.svg
           dqs dictionary
 
       - name: Committed results, scorecard and dictionary match this run
         run: git diff --exit-code -- eval docs
-
-      - name: Screenshot the scorecard
-        run: |
-          pip install playwright
-          playwright install --with-deps chromium
-          python scripts/screenshot.py docs/scorecard.html screenshot/scorecard.png
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -60,4 +54,4 @@ jobs:
           path: |
             eval/
             docs/scorecard.html
-            screenshot/
+            docs/scorecard-preview.svg

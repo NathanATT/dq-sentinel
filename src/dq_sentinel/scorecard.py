@@ -18,26 +18,31 @@ TIER_COLOR = {"explained": "#2a9d8f", "probable": "#d99a1e", "review": "#7b6cd9"
 SOURCES = ["pos_sales", "deliveries", "stock_counts", "waste_log"]
 
 
-def _score_color(score: float | None) -> str:
-    if score is None:
-        return "#eceff1"
-    if score >= 0.999:
-        return "#cfe8d5"
-    if score >= 0.95:
-        return "#f3e3a2"
-    if score >= 0.85:
-        return "#f2b880"
-    return "#e07a6f"
+LEVELS = {
+    "pass": ("#cfe8d5", "every check passed"),
+    "warn": ("#f3e3a2", "a warning"),
+    "fail": ("#f2a36b", "one check failed"),
+    "fails": ("#d9534f", "several checks failed"),
+}
+
+
+def _level(fails: int, warns: int) -> str:
+    if fails > 1:
+        return "fails"
+    if fails == 1:
+        return "fail"
+    return "warn" if warns else "pass"
 
 
 def heatmap(con: duckdb.DuckDBPyConnection) -> str:
-    """Data quality score per source per day: share of checks passing, warnings half."""
+    """Worst result per source per day, counting each kind of check once across stores."""
     rows = con.execute(
         """SELECT run_date, source,
-                  avg(CASE status WHEN 'pass' THEN 1 WHEN 'warn' THEN 0.5 ELSE 0 END) AS score
+                  count(DISTINCT check_id) FILTER (WHERE status = 'fail'),
+                  count(DISTINCT check_id) FILTER (WHERE status = 'warn')
            FROM check_result WHERE status <> 'skip' GROUP BY 1, 2"""
     ).fetchall()
-    scores = {(d, s): v for d, s, v in rows}
+    scores = {(d, s): _level(f, w) for d, s, f, w in rows}
     days = sorted({d for d, _ in scores})
     cell, left, top = 8, 96, 18
     width = left + cell * len(days) + 10
@@ -47,11 +52,11 @@ def heatmap(con: duckdb.DuckDBPyConnection) -> str:
         parts.append(f'<text x="{left - 6}" y="{y + cell + 3}" class="lab" '
                      f'text-anchor="end">{src}</text>')  # fmt: skip
         for j, d in enumerate(days):
-            score = scores.get((d, src))
-            title = f"{d:%a %d %b} {src}: " + ("no checks" if score is None else f"{score:.0%}")
+            level = scores.get((d, src))
+            color, text = LEVELS[level] if level else ("#eceff1", "no checks")
             parts.append(
                 f'<rect x="{left + j * cell}" y="{y}" width="{cell - 1}" height="{cell * 2 - 2}" '
-                f'fill="{_score_color(score)}"><title>{title}</title></rect>'
+                f'fill="{color}"><title>{d:%a %d %b} {src}: {text}</title></rect>'
             )
     for j, d in enumerate(days):
         if d.day == 1 or j == 0:
@@ -67,7 +72,11 @@ def heatmap(con: duckdb.DuckDBPyConnection) -> str:
 
 
 def line_chart(
-    con: duckdb.DuckDBPyConnection, store: str, metric: str, cap: float | None = None
+    con: duckdb.DuckDBPyConnection,
+    store: str,
+    metric: str,
+    cap: float | None = None,
+    w: int = 300,
 ) -> str:
     rows = con.execute(
         f"SELECT business_date, {metric} FROM daily_store_kpis WHERE store_id = ? "
@@ -79,7 +88,7 @@ def line_chart(
         "AND metrics_moved > 0",
         [store],
     ).fetchall()
-    w, h, pad = 300, 90, 4
+    h, pad = 90, 4
     values = [v for _, v in rows if v is not None]
     hi = max(values) if cap is None else cap
     lo = 0.0
@@ -182,6 +191,7 @@ def build_scorecard(db_path: Path, out: Path, profile: str) -> Path:
         checks_failed=checks[1],
         checks_warned=checks[2],
         heatmap=heatmap(con),
+        levels=list(LEVELS.values()),
         stores=[
             {
                 "id": s,
@@ -208,4 +218,65 @@ def build_scorecard(db_path: Path, out: Path, profile: str) -> Path:
     )
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page)
+    return out
+
+
+def build_preview(db_path: Path, out: Path) -> Path:
+    """A standalone SVG picture of the scorecard's top half, for the README."""
+    con = duckdb.connect(str(db_path), read_only=True)
+    tiers = dict(con.execute("SELECT tier, count(*) FROM incident GROUP BY 1").fetchall())
+    checks, failed = con.execute(
+        "SELECT count(*), count(*) FILTER (WHERE status = 'fail') FROM check_result "
+        "WHERE status <> 'skip'"
+    ).fetchone()
+    stores = con.execute("SELECT store_id, store_name FROM stores ORDER BY 1").fetchall()
+
+    def inner(svg: str, x: int, y: int, w: int, h: int) -> str:
+        return svg.replace("<svg ", f'<svg x="{x}" y="{y}" width="{w}" height="{h}" ', 1)
+
+    tiles = [
+        (tiers.get("explained", 0), "incidents explained", TIER_COLOR["explained"]),
+        (tiers.get("probable", 0), "probable cause", TIER_COLOR["probable"]),
+        (tiers.get("review", 0), "need review", TIER_COLOR["review"]),
+        (f"{checks:,}", "check results", "#52606d"),
+        (failed, "failed checks", "#c0392b"),
+    ]
+    parts = [
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" width="1000" height="640">',
+        "<style>text{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;fill:#1f2933}"
+        ".lab{font-size:9px;fill:#616e7c}.warm{stroke:#1f2933;stroke-dasharray:2 2}"
+        ".spark polyline{fill:none;stroke:#52606d;stroke-width:1.2}</style>",
+        '<rect width="1000" height="640" fill="#f7f9fb"/>',
+        '<text x="24" y="38" font-size="20" font-weight="650">Data quality scorecard: '
+        "four-store café group</text>",
+        '<text x="24" y="60" font-size="12" fill="#616e7c">Standard synthetic dataset, '
+        "90 business days. Open docs/scorecard.html for the full page.</text>",
+    ]
+    for i, (n, label, color) in enumerate(tiles):
+        x = 24 + i * 192
+        parts.append(
+            f'<rect x="{x}" y="78" width="180" height="62" rx="8" fill="#fff" stroke="#d9e2ec"/>'
+            f'<rect x="{x}" y="78" width="5" height="62" rx="2" fill="{color}"/>'
+            f'<text x="{x + 16}" y="110" font-size="24" font-weight="650">{n}</text>'
+            f'<text x="{x + 16}" y="129" font-size="11" fill="#616e7c">{label}</text>'
+        )
+    parts.append('<text x="24" y="172" font-size="14" font-weight="600">'
+                 "Data quality by source and day</text>")  # fmt: skip
+    parts.append('<rect x="24" y="182" width="952" height="120" rx="8" fill="#fff" '
+                 'stroke="#d9e2ec"/>')  # fmt: skip
+    parts.append(inner(heatmap(con), 32, 188, 936, 108))
+    parts.append('<text x="24" y="334" font-size="14" font-weight="600">'
+                 "Revenue by store, incidents marked by tier</text>")  # fmt: skip
+    for i, (s, name) in enumerate(stores):
+        x, y = 24 + (i % 2) * 480, 344 + (i // 2) * 140
+        parts.append(f'<rect x="{x}" y="{y}" width="472" height="130" rx="8" fill="#fff" '
+                     'stroke="#d9e2ec"/>')  # fmt: skip
+        parts.append(f'<text x="{x + 12}" y="{y + 22}" font-size="13" '
+                     f'font-weight="600">{name} ({s})</text>')  # fmt: skip
+        chart = line_chart(con, s, "revenue_cents", w=452).replace(' class="spark"', "")
+        chart = chart.replace("<polyline", '<polyline fill="none" stroke="#52606d"')
+        parts.append(inner(chart, x + 10, y + 30, 452, 92))
+    parts.append("</svg>")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("\n".join(parts) + "\n")
     return out

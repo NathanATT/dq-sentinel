@@ -159,12 +159,15 @@ def report(
     profile: str = typer.Option("standard"),
     db: Path = typer.Option(None),
     out: Path = typer.Option(None, help="HTML file (default out/<profile>/scorecard.html)."),
+    preview: Path = typer.Option(None, help="Also write an SVG preview of the scorecard here."),
 ) -> None:
     """Write the one-page HTML scorecard."""
-    from dq_sentinel.scorecard import build_scorecard
+    from dq_sentinel.scorecard import build_preview, build_scorecard
 
     out = out or DEFAULT_OUT / profile / "scorecard.html"
     typer.echo(f"Wrote {build_scorecard(_db(profile, db), out, profile)}")
+    if preview:
+        typer.echo(f"Wrote {build_preview(_db(profile, db), preview)}")
 
 
 @app.command()
