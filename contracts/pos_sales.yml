@@ -3,7 +3,7 @@ description: Every item sold on the tills, exported nightly by each store.
 grain: One row per item line on an order.
 owner: Store Operations
 steward: Store manager
-files: pos_sales_<store_id>.csv, one per store per day
+files: pos_sales_S1.csv to pos_sales_S4.csv, one per store per day
 deadline: "06:00"
 scope_column: store_id
 table_checks:

@@ -1,0 +1,211 @@
+"""A one-page HTML scorecard with inline SVG charts. No network, opens from disk."""
+
+from __future__ import annotations
+
+import html
+import re
+from datetime import timedelta
+from pathlib import Path
+
+import duckdb
+from jinja2 import Environment, FileSystemLoader
+
+from dq_sentinel.config import START_DATE, THRESHOLDS
+from dq_sentinel.metrics import format_metric
+
+TEMPLATES = Path(__file__).parent / "templates"
+TIER_COLOR = {"explained": "#2a9d8f", "probable": "#d99a1e", "review": "#7b6cd9"}
+SOURCES = ["pos_sales", "deliveries", "stock_counts", "waste_log"]
+
+
+def _score_color(score: float | None) -> str:
+    if score is None:
+        return "#eceff1"
+    if score >= 0.999:
+        return "#cfe8d5"
+    if score >= 0.95:
+        return "#f3e3a2"
+    if score >= 0.85:
+        return "#f2b880"
+    return "#e07a6f"
+
+
+def heatmap(con: duckdb.DuckDBPyConnection) -> str:
+    """Data quality score per source per day: share of checks passing, warnings half."""
+    rows = con.execute(
+        """SELECT run_date, source,
+                  avg(CASE status WHEN 'pass' THEN 1 WHEN 'warn' THEN 0.5 ELSE 0 END) AS score
+           FROM check_result WHERE status <> 'skip' GROUP BY 1, 2"""
+    ).fetchall()
+    scores = {(d, s): v for d, s, v in rows}
+    days = sorted({d for d, _ in scores})
+    cell, left, top = 8, 96, 18
+    width = left + cell * len(days) + 10
+    parts = [f'<svg viewBox="0 0 {width} {top + cell * len(SOURCES) * 2 + 24}" class="heat">']
+    for i, src in enumerate(SOURCES):
+        y = top + i * cell * 2
+        parts.append(f'<text x="{left - 6}" y="{y + cell + 3}" class="lab" '
+                     f'text-anchor="end">{src}</text>')  # fmt: skip
+        for j, d in enumerate(days):
+            score = scores.get((d, src))
+            title = f"{d:%a %d %b} {src}: " + ("no checks" if score is None else f"{score:.0%}")
+            parts.append(
+                f'<rect x="{left + j * cell}" y="{y}" width="{cell - 1}" height="{cell * 2 - 2}" '
+                f'fill="{_score_color(score)}"><title>{title}</title></rect>'
+            )
+    for j, d in enumerate(days):
+        if d.day == 1 or j == 0:
+            parts.append(f'<text x="{left + j * cell}" y="{top - 5}" class="lab">{d:%b}</text>')
+    warm = START_DATE + timedelta(days=THRESHOLDS.warmup_days)
+    if warm in days:
+        x = left + days.index(warm) * cell - 1
+        y2 = top + cell * len(SOURCES) * 2
+        parts.append(f'<line x1="{x}" x2="{x}" y1="{top - 2}" y2="{y2}" class="warm"/>')
+        parts.append(f'<text x="{x + 3}" y="{y2 + 14}" class="lab">monitoring starts</text>')
+    parts.append("</svg>")
+    return "".join(parts)
+
+
+def line_chart(
+    con: duckdb.DuckDBPyConnection, store: str, metric: str, cap: float | None = None
+) -> str:
+    rows = con.execute(
+        f"SELECT business_date, {metric} FROM daily_store_kpis WHERE store_id = ? "
+        "ORDER BY business_date",
+        [store],
+    ).fetchall()
+    incidents = con.execute(
+        "SELECT run_date, tier, incident_id, headline FROM incident WHERE store_id = ? "
+        "AND metrics_moved > 0",
+        [store],
+    ).fetchall()
+    w, h, pad = 300, 90, 4
+    values = [v for _, v in rows if v is not None]
+    hi = max(values) if cap is None else cap
+    lo = 0.0
+    days = [d for d, _ in rows]
+
+    def xy(i: int, v: float) -> tuple[float, float]:
+        x = pad + i * (w - 2 * pad) / max(1, len(days) - 1)
+        y = h - pad - (min(v, hi) - lo) / (hi - lo or 1) * (h - 2 * pad)
+        return x, y
+
+    pts = " ".join(f"{x:.1f},{y:.1f}" for i, (_, v) in enumerate(rows) if v is not None
+                   for x, y in [xy(i, v)])  # fmt: skip
+    parts = [f'<svg viewBox="0 0 {w} {h}" class="spark"><polyline points="{pts}"/>']
+    for d, tier, iid, headline in incidents:
+        if d in days:
+            i = days.index(d)
+            v = rows[i][1] if rows[i][1] is not None else 0
+            x, y = xy(i, v)
+            off = " (off the scale)" if cap is not None and v > cap else ""
+            parts.append(
+                f'<a href="#{iid}"><circle cx="{x:.1f}" cy="{y:.1f}" r="3.5" '
+                f'fill="{TIER_COLOR[tier]}"><title>{html.escape(headline)}{off}</title>'
+                "</circle></a>"
+            )
+    parts.append("</svg>")
+    return "".join(parts)
+
+
+def markdown_to_html(md: str) -> str:
+    """Just enough Markdown for the incident reports (headings, bold, code, lists, tables)."""
+    out, in_list, table = [], None, []
+
+    def inline(text: str) -> str:
+        text = html.escape(text)
+        text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
+        return re.sub(r"`(.+?)`", r"<code>\1</code>", text)
+
+    def flush_table() -> None:
+        if table:
+            rows = [r for r in table if not set(r.replace("|", "").strip()) <= {"-"}]
+            cells = [[c.strip() for c in r.strip("|").split("|")] for r in rows]
+            body = ""
+            for i, row in enumerate(cells):
+                tag = "th" if i == 0 else "td"
+                body += "<tr>" + "".join(f"<{tag}>{inline(c)}</{tag}>" for c in row) + "</tr>"
+            out.append(f"<table class='rows'>{body}</table>")
+            table.clear()
+
+    for line in md.splitlines():
+        if line.startswith("|"):
+            table.append(line)
+            continue
+        flush_table()
+        item = re.match(r"^(- |\d+\. )(.*)", line)
+        kind = ("ol" if item.group(1)[0].isdigit() else "ul") if item else None
+        if in_list and kind != in_list:
+            out.append(f"</{in_list}>")
+            in_list = None
+        if item:
+            if not in_list:
+                out.append(f"<{kind}>")
+                in_list = kind
+            out.append(f"<li>{inline(item.group(2))}</li>")
+        elif line.startswith("## "):
+            out.append(f"<h3>{inline(line[3:])}</h3>")
+        elif line.strip():
+            out.append(f"<p>{inline(line)}</p>")
+    flush_table()
+    if in_list:
+        out.append(f"</{in_list}>")
+    return "\n".join(out)
+
+
+def build_scorecard(db_path: Path, out: Path, profile: str) -> Path:
+    con = duckdb.connect(str(db_path), read_only=True)
+    tiers = dict(con.execute("SELECT tier, count(*) FROM incident GROUP BY 1").fetchall())
+    checks = con.execute(
+        "SELECT count(*), count(*) FILTER (WHERE status = 'fail'), "
+        "count(*) FILTER (WHERE status = 'warn') FROM check_result WHERE status <> 'skip'"
+    ).fetchone()
+    period = con.execute("SELECT min(business_date), max(business_date) FROM run_log").fetchone()
+    stores = con.execute("SELECT store_id, store_name FROM stores ORDER BY 1").fetchall()
+    incidents = con.execute(
+        "SELECT incident_id, run_date, store_id, tier, coalesce(root_cause_check_id, ''), "
+        "headline, report_md FROM incident ORDER BY run_date DESC, store_id"
+    ).fetchall()
+    kpis = con.execute(
+        "SELECT store_id, median(revenue_cents), median(food_cost_pct) FROM daily_store_kpis "
+        "GROUP BY 1"
+    ).fetchall()
+    medians = {s: (r, f) for s, r, f in kpis}
+    env = Environment(loader=FileSystemLoader(TEMPLATES), autoescape=False)
+    page = env.get_template("scorecard.html.j2").render(
+        profile=profile,
+        period=f"{period[0]:%d %b} to {period[1]:%d %b %Y}",
+        warmup=(START_DATE + timedelta(days=THRESHOLDS.warmup_days)).strftime("%d %b"),
+        tiers={t: tiers.get(t, 0) for t in TIER_COLOR},
+        tier_color=TIER_COLOR,
+        checks_run=checks[0],
+        checks_failed=checks[1],
+        checks_warned=checks[2],
+        heatmap=heatmap(con),
+        stores=[
+            {
+                "id": s,
+                "name": n,
+                "revenue": line_chart(con, s, "revenue_cents"),
+                "food": line_chart(con, s, "food_cost_pct", cap=60),
+                "revenue_median": format_metric("revenue_cents", medians[s][0]),
+                "food_median": format_metric("food_cost_pct", medians[s][1]),
+            }
+            for s, n in stores
+        ],
+        incidents=[
+            {
+                "id": iid,
+                "date": f"{d:%a %d %b}",
+                "store": store,
+                "tier": tier,
+                "cause": cause,
+                "headline": html.escape(headline),
+                "report": markdown_to_html(report),
+            }
+            for iid, d, store, tier, cause, headline, report in incidents
+        ],
+    )
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(page)
+    return out

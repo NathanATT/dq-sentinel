@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dq-sentinel scorecard ({{ profile }})</title>
+<style>
+  :root { --ink: #1f2933; --muted: #616e7c; --line: #d9e2ec; --bg: #f7f9fb; }
+  * { box-sizing: border-box; }
+  body { font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink);
+         background: var(--bg); margin: 0; }
+  main { max-width: 1080px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 30px 0 10px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .tile { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  .tile .n { font-size: 26px; font-weight: 650; }
+  .tile .l { color: var(--muted); font-size: 12px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px; }
+  .heat { width: 100%; height: auto; }
+  .lab { font-size: 9px; fill: var(--muted); }
+  .warm { stroke: var(--ink); stroke-dasharray: 2 2; }
+  .legend span { display: inline-block; margin-right: 14px; color: var(--muted); font-size: 12px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px;
+              margin-right: 5px; vertical-align: -1px; }
+  .stores { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .store h3 { font-size: 14px; margin: 0 0 6px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pair div { font-size: 12px; color: var(--muted); }
+  .spark { width: 100%; height: 70px; }
+  .spark polyline { fill: none; stroke: #52606d; stroke-width: 1.2; }
+  table.list { width: 100%; border-collapse: collapse; background: #fff; }
+  table.list th, table.list td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line);
+                                 vertical-align: top; }
+  table.list th { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .tier { display: inline-block; padding: 1px 7px; border-radius: 10px; color: #fff; font-size: 12px; }
+  code { font-size: 12px; background: #eef2f6; padding: 1px 4px; border-radius: 3px; }
+  details { margin-top: 6px; }
+  details summary { cursor: pointer; color: var(--muted); font-size: 12px; }
+  .report { padding: 6px 12px; border-left: 3px solid var(--line); margin-top: 6px; }
+  .report h3 { font-size: 14px; }
+  table.rows { border-collapse: collapse; font-size: 12px; margin: 6px 0; }
+  table.rows th, table.rows td { border: 1px solid var(--line); padding: 3px 6px; }
+  footer { color: var(--muted); font-size: 12px; margin-top: 30px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Data quality scorecard: four-store café group</h1>
+  <p class="sub">{{ profile | capitalize }} dataset, business days {{ period }}. Metric alerts start
+    {{ warmup }}, after a 28-day warm-up. All data is synthetic.</p>
+
+  <div class="tiles">
+    <div class="tile"><div class="n">{{ tiers.explained }}</div><div class="l">incidents explained</div></div>
+    <div class="tile"><div class="n">{{ tiers.probable }}</div><div class="l">probable cause</div></div>
+    <div class="tile"><div class="n">{{ tiers.review }}</div><div class="l">need review (data looked fine)</div></div>
+    <div class="tile"><div class="n">{{ "{:,}".format(checks_run) }}</div><div class="l">check results</div></div>
+    <div class="tile"><div class="n">{{ checks_failed }}</div><div class="l">failed ({{ checks_warned }} warnings)</div></div>
+  </div>
+
+  <h2>Data quality by source and day</h2>
+  <div class="card">
+    {{ heatmap }}
+    <div class="legend">
+      <span><i style="background:#cfe8d5"></i>every check passed</span>
+      <span><i style="background:#f3e3a2"></i>a warning</span>
+      <span><i style="background:#f2b880"></i>some failures</span>
+      <span><i style="background:#e07a6f"></i>many failures</span>
+    </div>
+  </div>
+
+  <h2>Each store's numbers, with incidents marked</h2>
+  <div class="legend" style="margin-bottom:8px">
+    {% for t, c in tier_color.items() %}<span><i style="background:{{ c }}"></i>{{ t }}</span>{% endfor %}
+  </div>
+  <div class="stores">
+    {% for s in stores %}
+    <div class="card store">
+      <h3>{{ s.name }} ({{ s.id }})</h3>
+      <div class="pair">
+        <div>Revenue (usual {{ s.revenue_median }}){{ s.revenue }}</div>
+        <div>Food cost % (usual {{ s.food_median }}, axis capped at 60%){{ s.food }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <h2>Incidents, newest first</h2>
+  <table class="list">
+    <tr><th>Date</th><th>Store</th><th>Tier</th><th>What happened</th></tr>
+    {% for i in incidents %}
+    <tr id="{{ i.id }}">
+      <td>{{ i.date }}</td>
+      <td>{{ i.store }}</td>
+      <td><span class="tier" style="background:{{ tier_color[i.tier] }}">{{ i.tier }}</span></td>
+      <td>{{ i.headline }}{% if i.cause %}<br><code>{{ i.cause }}</code>{% endif %}
+        <details><summary>Report</summary><div class="report">{{ i.report }}</div></details>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  <footer>Generated by <code>dqs report</code> from the replay's DuckDB file.</footer>
+</main>
+</body>
+</html>

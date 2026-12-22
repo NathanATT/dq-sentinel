@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dq-sentinel scorecard (standard)</title>
+<style>
+  :root { --ink: #1f2933; --muted: #616e7c; --line: #d9e2ec; --bg: #f7f9fb; }
+  * { box-sizing: border-box; }
+  body { font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink);
+         background: var(--bg); margin: 0; }
+  main { max-width: 1080px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 30px 0 10px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .tile { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  .tile .n { font-size: 26px; font-weight: 650; }
+  .tile .l { color: var(--muted); font-size: 12px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px; }
+  .heat { width: 100%; height: auto; }
+  .lab { font-size: 9px; fill: var(--muted); }
+  .warm { stroke: var(--ink); stroke-dasharray: 2 2; }
+  .legend span { display: inline-block; margin-right: 14px; color: var(--muted); font-size: 12px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px;
+              margin-right: 5px; vertical-align: -1px; }
+  .stores { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .store h3 { font-size: 14px; margin: 0 0 6px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pair div { font-size: 12px; color: var(--muted); }
+  .spark { width: 100%; height: 70px; }
+  .spark polyline { fill: none; stroke: #52606d; stroke-width: 1.2; }
+  table.list { width: 100%; border-collapse: collapse; background: #fff; }
+  table.list th, table.list td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line);
+                                 vertical-align: top; }
+  table.list th { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .tier { display: inline-block; padding: 1px 7px; border-radius: 10px; color: #fff; font-size: 12px; }
+  code { font-size: 12px; background: #eef2f6; padding: 1px 4px; border-radius: 3px; }
+  details { margin-top: 6px; }
+  details summary { cursor: pointer; color: var(--muted); font-size: 12px; }
+  .report { padding: 6px 12px; border-left: 3px solid var(--line); margin-top: 6px; }
+  .report h3 { font-size: 14px; }
+  table.rows { border-collapse: collapse; font-size: 12px; margin: 6px 0; }
+  table.rows th, table.rows td { border: 1px solid var(--line); padding: 3px 6px; }
+  footer { color: var(--muted); font-size: 12px; margin-top: 30px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Data quality scorecard: four-store café group</h1>
+  <p class="sub">Standard dataset, business days 05 Jan to 04 Apr 2026. Metric alerts start
+    02 Feb, after a 28-day warm-up. All data is synthetic.</p>
+
+  <div class="tiles">
+    <div class="tile"><div class="n">38</div><div class="l">incidents explained</div></div>
+    <div class="tile"><div class="n">0</div><div class="l">probable cause</div></div>
+    <div class="tile"><div class="n">10</div><div class="l">need review (data looked fine)</div></div>
+    <div class="tile"><div class="n">16,681</div><div class="l">check results</div></div>
+    <div class="tile"><div class="n">72</div><div class="l">failed (5 warnings)</div></div>
+  </div>
+
+  <h2>Data quality by source and day</h2>
+  <div class="card">
+    <svg viewBox="0 0 826 106" class="heat"><text x="90" y="29" class="lab" text-anchor="end">pos_sales</text><rect x="96" y="18" width="7" height="14" fill="#cfe8d5"><title>Mon 05 Jan pos_sales: 100%</title></rect><rect x="104" y="18" width="7" height="14" fill="#cfe8d5"><title>Tue 06 Jan pos_sales: 100%</title></rect><rect x="112" y="18" width="7" height="14" fill="#cfe8d5"><title>Wed 07 Jan pos_sales: 100%</title></rect><rect x="120" y="18" width="7" height="14" fill="#cfe8d5"><title>Thu 08 Jan pos_sales: 100%</title></rect><rect x="128" y="18" width="7" height="14" fill="#cfe8d5"><title>Fri 09 Jan pos_sales: 100%</title></rect><rect x="136" y="18" width="7" height="14" fill="#cfe8d5"><title>Sat 10 Jan pos_sales: 100%</title></rect><rect x="144" y="18" width="7" height="14" fill="#cfe8d5"><title>Sun 11 Jan pos_sales: 100%</title></rect><rect x="152" y="18" width="7" height="14" fill="#cfe8d5"><title>Mon 12 Jan pos_sales: 100%</title></rect><rect x="160" y="18" width="7" height="14" fill="#cfe8d5"><title>Tue 13 Jan pos_sales: 100%</title></rect><rect x="168" y="18" width="7" height="14" fill="#cfe8d5"><title>Wed 14 Jan pos_sales: 100%</title></rect><rect x="176" y="18" width="7" height="14" fill="#cfe8d5"><title>Thu 15 Jan pos_sales: 100%</title></rect><rect x="184" y="18" width="7" height="14" fill="#cfe8d5"><title>Fri 16 Jan pos_sales: 100%</title></rect><rect x="192" y="18" width="7" height="14" fill="#cfe8d5"><title>Sat 17 Jan pos_sales: 100%</title></rect><rect x="200" y="18" width="7" height="14" fill="#cfe8d5"><title>Sun 18 Jan pos_sales: 100%</title></rect><rect x="208" y="18" width="7" height="14" fill="#cfe8d5"><title>Mon 19 Jan pos_sales: 100%</title></rect><rect x="216" y="18" width="7" height="14" fill="#cfe8d5"><title>Tue 20 Jan pos_sales: 100%</title></rect><rect x="224" y="18" width="7" height="14" fill="#cfe8d5"><title>Wed 21 Jan pos_sales: 100%</title></rect><rect x="232" y="18" width="7" height="14" fill="#cfe8d5"><title>Thu 22 Jan pos_sales: 100%</title></rect><rect x="240" y="18" width="7" height="14" fill="#cfe8d5"><title>Fri 23 Jan pos_sales: 100%</title></rect><rect x="248" y="18" width="7" height="14" fill="#cfe8d5"><title>Sat 24 Jan pos_sales: 100%</title></rect><rect x="256" y="18" width="7" height="14" fill="#cfe8d5"><title>Sun 25 Jan pos_sales: 100%</title></rect><rect x="264" y="18" width="7" height="14" fill="#cfe8d5"><title>Mon 26 Jan pos_sales: 100%</title></rect><rect x="272" y="18" width="7" height="14" fill="#cfe8d5"><title>Tue 27 Jan pos_sales: 100%</title></rect><rect x="280" y="18" width="7" height="14" fill="#cfe8d5"><title>Wed 28 Jan pos_sales: 100%</title></rect><rect x="288" y="18" width="7" height="14" fill="#cfe8d5"><title>Thu 29 Jan pos_sales: 100%</title></rect><rect x="296" y="18" width="7" height="14" fill="#cfe8d5"><title>Fri 30 Jan pos_sales: 100%</title></rect><rect x="304" y="18" width="7" height="14" fill="#cfe8d5"><title>Sat 31 Jan pos_sales: 100%</title></rect><rect x="312" y="18" width="7" height="14" fill="#cfe8d5"><title>Sun 01 Feb pos_sales: 100%</title></rect><rect x="320" y="18" width="7" height="14" fill="#cfe8d5"><title>Mon 02 Feb pos_sales: 100%</title></rect><rect x="328" y="18" width="7" height="14" fill="#cfe8d5"><title>Tue 03 Feb pos_sales: 100%</title></rect><rect x="336" y="18" width="7" height="14" fill="#f3e3a2"><title>Wed 04 Feb pos_sales: 97%</title></rect><rect x="344" y="18" width="7" height="14" fill="#f3e3a2"><title>Thu 05 Feb pos_sales: 99%</title></rect><rect x="352" y="18" width="7" height="14" fill="#cfe8d5"><title>Fri 06 Feb pos_sales: 100%</title></rect><rect x="360" y="18" width="7" height="14" fill="#cfe8d5"><title>Sat 07 Feb pos_sales: 100%</title></rect><rect x="368" y="18" width="7" height="14" fill="#cfe8d5"><title>Sun 08 Feb pos_sales: 100%</title></rect><rect x="376" y="18" width="7" height="14" fill="#f3e3a2"><title>Mon 09 Feb pos_sales: 98%</title></rect><rect x="384" y="18" width="7" height="14" fill="#cfe8d5"><title>Tue 10 Feb pos_sales: 100%</title></rect><rect x="392" y="18" width="7" height="14" fill="#cfe8d5"><title>Wed 11 Feb pos_sales: 100%</title></rect><rect x="400" y="18" width="7" height="14" fill="#cfe8d5"><title>Thu 12 Feb pos_sales: 100%</title></rect><rect x="408" y="18" width="7" height="14" fill="#f3e3a2"><title>Fri 13 Feb pos_sales: 98%</title></rect><rect x="416" y="18" width="7" height="14" fill="#cfe8d5"><title>Sat 14 Feb pos_sales: 100%</title></rect><rect x="424" y="18" width="7" height="14" fill="#f3e3a2"><title>Sun 15 Feb pos_sales: 98%</title></rect><rect x="432" y="18" width="7" height="14" fill="#f3e3a2"><title>Mon 16 Feb pos_sales: 99%</title></rect><rect x="440" y="18" width="7" height="14" fill="#f3e3a2"><title>Tue 17 Feb pos_sales: 98%</title></rect><rect x="448" y="18" width="7" height="14" fill="#f3e3a2"><title>Wed 18 Feb pos_sales: 97%</title></rect><rect x="456" y="18" width="7" height="14" fill="#f3e3a2"><title>Thu 19 Feb pos_sales: 98%</title></rect><rect x="464" y="18" width="7" height="14" fill="#f3e3a2"><title>Fri 20 Feb pos_sales: 96%</title></rect><rect x="472" y="18" width="7" height="14" fill="#f3e3a2"><title>Sat 21 Feb pos_sales: 98%</title></rect><rect x="480" y="18" width="7" height="14" fill="#f3e3a2"><title>Sun 22 Feb pos_sales: 98%</title></rect><rect x="488" y="18" width="7" height="14" fill="#cfe8d5"><title>Mon 23 Feb pos_sales: 100%</title></rect><rect x="496" y="18" width="7" height="14" fill="#cfe8d5"><title>Tue 24 Feb pos_sales: 100%</title></rect><rect x="504" y="18" width="7" height="14" fill="#cfe8d5"><title>Wed 25 Feb pos_sales: 100%</title></rect><rect x="512" y="18" width="7" height="14" fill="#f3e3a2"><title>Thu 26 Feb pos_sales: 98%</title></rect><rect x="520" y="18" width="7" height="14" fill="#f3e3a2"><title>Fri 27 Feb pos_sales: 97%</title></rect><rect x="528" y="18" width="7" height="14" fill="#cfe8d5"><title>Sat 28 Feb pos_sales: 100%</title></rect><rect x="536" y="18" width="7" height="14" fill="#cfe8d5"><title>Sun 01 Mar pos_sales: 100%</title></rect><rect x="544" y="18" width="7" height="14" fill="#cfe8d5"><title>Mon 02 Mar pos_sales: 100%</title></rect><rect x="552" y="18" width="7" height="14" fill="#cfe8d5"><title>Tue 03 Mar pos_sales: 100%</title></rect><rect x="560" y="18" width="7" height="14" fill="#f3e3a2"><title>Wed 04 Mar pos_sales: 98%</title></rect><rect x="568" y="18" width="7" height="14" fill="#f3e3a2"><title>Thu 05 Mar pos_sales: 98%</title></rect><rect x="576" y="18" width="7" height="14" fill="#cfe8d5"><title>Fri 06 Mar pos_sales: 100%</title></rect><rect x="584" y="18" width="7" height="14" fill="#f3e3a2"><title>Sat 07 Mar pos_sales: 98%</title></rect><rect x="592" y="18" width="7" height="14" fill="#cfe8d5"><title>Sun 08 Mar pos_sales: 100%</title></rect><rect x="600" y="18" width="7" height="14" fill="#f3e3a2"><title>Mon 09 Mar pos_sales: 98%</title></rect><rect x="608" y="18" width="7" height="14" fill="#cfe8d5"><title>Tue 10 Mar pos_sales: 100%</title></rect><rect x="616" y="18" width="7" height="14" fill="#cfe8d5"><title>Wed 11 Mar pos_sales: 100%</title></rect><rect x="624" y="18" width="7" height="14" fill="#cfe8d5"><title>Thu 12 Mar pos_sales: 100%</title></rect><rect x="632" y="18" width="7" height="14" fill="#f3e3a2"><title>Fri 13 Mar pos_sales: 98%</title></rect><rect x="640" y="18" width="7" height="14" fill="#cfe8d5"><title>Sat 14 Mar pos_sales: 100%</title></rect><rect x="648" y="18" width="7" height="14" fill="#cfe8d5"><title>Sun 15 Mar pos_sales: 100%</title></rect><rect x="656" y="18" width="7" height="14" fill="#cfe8d5"><title>Mon 16 Mar pos_sales: 100%</title></rect><rect x="664" y="18" width="7" height="14" fill="#cfe8d5"><title>Tue 17 Mar pos_sales: 100%</title></rect><rect x="672" y="18" width="7" height="14" fill="#f3e3a2"><title>Wed 18 Mar pos_sales: 98%</title></rect><rect x="680" y="18" width="7" height="14" fill="#cfe8d5"><title>Thu 19 Mar pos_sales: 100%</title></rect><rect x="688" y="18" width="7" height="14" fill="#cfe8d5"><title>Fri 20 Mar pos_sales: 100%</title></rect><rect x="696" y="18" width="7" height="14" fill="#cfe8d5"><title>Sat 21 Mar pos_sales: 100%</title></rect><rect x="704" y="18" width="7" height="14" fill="#cfe8d5"><title>Sun 22 Mar pos_sales: 100%</title></rect><rect x="712" y="18" width="7" height="14" fill="#f3e3a2"><title>Mon 23 Mar pos_sales: 97%</title></rect><rect x="720" y="18" width="7" height="14" fill="#cfe8d5"><title>Tue 24 Mar pos_sales: 100%</title></rect><rect x="728" y="18" width="7" height="14" fill="#cfe8d5"><title>Wed 25 Mar pos_sales: 100%</title></rect><rect x="736" y="18" width="7" height="14" fill="#cfe8d5"><title>Thu 26 Mar pos_sales: 100%</title></rect><rect x="744" y="18" width="7" height="14" fill="#cfe8d5"><title>Fri 27 Mar pos_sales: 100%</title></rect><rect x="752" y="18" width="7" height="14" fill="#cfe8d5"><title>Sat 28 Mar pos_sales: 100%</title></rect><rect x="760" y="18" width="7" height="14" fill="#cfe8d5"><title>Sun 29 Mar pos_sales: 100%</title></rect><rect x="768" y="18" width="7" height="14" fill="#cfe8d5"><title>Mon 30 Mar pos_sales: 100%</title></rect><rect x="776" y="18" width="7" height="14" fill="#f3e3a2"><title>Tue 31 Mar pos_sales: 98%</title></rect><rect x="784" y="18" width="7" height="14" fill="#cfe8d5"><title>Wed 01 Apr pos_sales: 100%</title></rect><rect x="792" y="18" width="7" height="14" fill="#cfe8d5"><title>Thu 02 Apr pos_sales: 100%</title></rect><rect x="800" y="18" width="7" height="14" fill="#f3e3a2"><title>Fri 03 Apr pos_sales: 98%</title></rect><rect x="808" y="18" width="7" height="14" fill="#cfe8d5"><title>Sat 04 Apr pos_sales: 100%</title></rect><text x="90" y="45" class="lab" text-anchor="end">deliveries</text><rect x="96" y="34" width="7" height="14" fill="#cfe8d5"><title>Mon 05 Jan deliveries: 100%</title></rect><rect x="104" y="34" width="7" height="14" fill="#cfe8d5"><title>Tue 06 Jan deliveries: 100%</title></rect><rect x="112" y="34" width="7" height="14" fill="#cfe8d5"><title>Wed 07 Jan deliveries: 100%</title></rect><rect x="120" y="34" width="7" height="14" fill="#cfe8d5"><title>Thu 08 Jan deliveries: 100%</title></rect><rect x="128" y="34" width="7" height="14" fill="#cfe8d5"><title>Fri 09 Jan deliveries: 100%</title></rect><rect x="136" y="34" width="7" height="14" fill="#cfe8d5"><title>Sat 10 Jan deliveries: 100%</title></rect><rect x="144" y="34" width="7" height="14" fill="#cfe8d5"><title>Sun 11 Jan deliveries: 100%</title></rect><rect x="152" y="34" width="7" height="14" fill="#cfe8d5"><title>Mon 12 Jan deliveries: 100%</title></rect><rect x="160" y="34" width="7" height="14" fill="#cfe8d5"><title>Tue 13 Jan deliveries: 100%</title></rect><rect x="168" y="34" width="7" height="14" fill="#cfe8d5"><title>Wed 14 Jan deliveries: 100%</title></rect><rect x="176" y="34" width="7" height="14" fill="#cfe8d5"><title>Thu 15 Jan deliveries: 100%</title></rect><rect x="184" y="34" width="7" height="14" fill="#cfe8d5"><title>Fri 16 Jan deliveries: 100%</title></rect><rect x="192" y="34" width="7" height="14" fill="#cfe8d5"><title>Sat 17 Jan deliveries: 100%</title></rect><rect x="200" y="34" width="7" height="14" fill="#cfe8d5"><title>Sun 18 Jan deliveries: 100%</title></rect><rect x="208" y="34" width="7" height="14" fill="#cfe8d5"><title>Mon 19 Jan deliveries: 100%</title></rect><rect x="216" y="34" width="7" height="14" fill="#cfe8d5"><title>Tue 20 Jan deliveries: 100%</title></rect><rect x="224" y="34" width="7" height="14" fill="#cfe8d5"><title>Wed 21 Jan deliveries: 100%</title></rect><rect x="232" y="34" width="7" height="14" fill="#cfe8d5"><title>Thu 22 Jan deliveries: 100%</title></rect><rect x="240" y="34" width="7" height="14" fill="#cfe8d5"><title>Fri 23 Jan deliveries: 100%</title></rect><rect x="248" y="34" width="7" height="14" fill="#cfe8d5"><title>Sat 24 Jan deliveries: 100%</title></rect><rect x="256" y="34" width="7" height="14" fill="#cfe8d5"><title>Sun 25 Jan deliveries: 100%</title></rect><rect x="264" y="34" width="7" height="14" fill="#cfe8d5"><title>Mon 26 Jan deliveries: 100%</title></rect><rect x="272" y="34" width="7" height="14" fill="#cfe8d5"><title>Tue 27 Jan deliveries: 100%</title></rect><rect x="280" y="34" width="7" height="14" fill="#cfe8d5"><title>Wed 28 Jan deliveries: 100%</title></rect><rect x="288" y="34" width="7" height="14" fill="#cfe8d5"><title>Thu 29 Jan deliveries: 100%</title></rect><rect x="296" y="34" width="7" height="14" fill="#cfe8d5"><title>Fri 30 Jan deliveries: 100%</title></rect><rect x="304" y="34" width="7" height="14" fill="#cfe8d5"><title>Sat 31 Jan deliveries: 100%</title></rect><rect x="312" y="34" width="7" height="14" fill="#cfe8d5"><title>Sun 01 Feb deliveries: 100%</title></rect><rect x="320" y="34" width="7" height="14" fill="#cfe8d5"><title>Mon 02 Feb deliveries: 100%</title></rect><rect x="328" y="34" width="7" height="14" fill="#cfe8d5"><title>Tue 03 Feb deliveries: 100%</title></rect><rect x="336" y="34" width="7" height="14" fill="#cfe8d5"><title>Wed 04 Feb deliveries: 100%</title></rect><rect x="344" y="34" width="7" height="14" fill="#cfe8d5"><title>Thu 05 Feb deliveries: 100%</title></rect><rect x="352" y="34" width="7" height="14" fill="#cfe8d5"><title>Fri 06 Feb deliveries: 100%</title></rect><rect x="360" y="34" width="7" height="14" fill="#e07a6f"><title>Sat 07 Feb deliveries: 84%</title></rect><rect x="368" y="34" width="7" height="14" fill="#cfe8d5"><title>Sun 08 Feb deliveries: 100%</title></rect><rect x="376" y="34" width="7" height="14" fill="#cfe8d5"><title>Mon 09 Feb deliveries: 100%</title></rect><rect x="384" y="34" width="7" height="14" fill="#cfe8d5"><title>Tue 10 Feb deliveries: 100%</title></rect><rect x="392" y="34" width="7" height="14" fill="#cfe8d5"><title>Wed 11 Feb deliveries: 100%</title></rect><rect x="400" y="34" width="7" height="14" fill="#cfe8d5"><title>Thu 12 Feb deliveries: 100%</title></rect><rect x="408" y="34" width="7" height="14" fill="#cfe8d5"><title>Fri 13 Feb deliveries: 100%</title></rect><rect x="416" y="34" width="7" height="14" fill="#cfe8d5"><title>Sat 14 Feb deliveries: 100%</title></rect><rect x="424" y="34" width="7" height="14" fill="#cfe8d5"><title>Sun 15 Feb deliveries: 100%</title></rect><rect x="432" y="34" width="7" height="14" fill="#cfe8d5"><title>Mon 16 Feb deliveries: 100%</title></rect><rect x="440" y="34" width="7" height="14" fill="#cfe8d5"><title>Tue 17 Feb deliveries: 100%</title></rect><rect x="448" y="34" width="7" height="14" fill="#cfe8d5"><title>Wed 18 Feb deliveries: 100%</title></rect><rect x="456" y="34" width="7" height="14" fill="#cfe8d5"><title>Thu 19 Feb deliveries: 100%</title></rect><rect x="464" y="34" width="7" height="14" fill="#cfe8d5"><title>Fri 20 Feb deliveries: 100%</title></rect><rect x="472" y="34" width="7" height="14" fill="#cfe8d5"><title>Sat 21 Feb deliveries: 100%</title></rect><rect x="480" y="34" width="7" height="14" fill="#cfe8d5"><title>Sun 22 Feb deliveries: 100%</title></rect><rect x="488" y="34" width="7" height="14" fill="#cfe8d5"><title>Mon 23 Feb deliveries: 100%</title></rect><rect x="496" y="34" width="7" height="14" fill="#cfe8d5"><title>Tue 24 Feb deliveries: 100%</title></rect><rect x="504" y="34" width="7" height="14" fill="#f3e3a2"><title>Wed 25 Feb deliveries: 99%</title></rect><rect x="512" y="34" width="7" height="14" fill="#cfe8d5"><title>Thu 26 Feb deliveries: 100%</title></rect><rect x="520" y="34" width="7" height="14" fill="#cfe8d5"><title>Fri 27 Feb deliveries: 100%</title></rect><rect x="528" y="34" width="7" height="14" fill="#cfe8d5"><title>Sat 28 Feb deliveries: 100%</title></rect><rect x="536" y="34" width="7" height="14" fill="#cfe8d5"><title>Sun 01 Mar deliveries: 100%</title></rect><rect x="544" y="34" width="7" height="14" fill="#cfe8d5"><title>Mon 02 Mar deliveries: 100%</title></rect><rect x="552" y="34" width="7" height="14" fill="#cfe8d5"><title>Tue 03 Mar deliveries: 100%</title></rect><rect x="560" y="34" width="7" height="14" fill="#cfe8d5"><title>Wed 04 Mar deliveries: 100%</title></rect><rect x="568" y="34" width="7" height="14" fill="#cfe8d5"><title>Thu 05 Mar deliveries: 100%</title></rect><rect x="576" y="34" width="7" height="14" fill="#cfe8d5"><title>Fri 06 Mar deliveries: 100%</title></rect><rect x="584" y="34" width="7" height="14" fill="#cfe8d5"><title>Sat 07 Mar deliveries: 100%</title></rect><rect x="592" y="34" width="7" height="14" fill="#cfe8d5"><title>Sun 08 Mar deliveries: 100%</title></rect><rect x="600" y="34" width="7" height="14" fill="#cfe8d5"><title>Mon 09 Mar deliveries: 100%</title></rect><rect x="608" y="34" width="7" height="14" fill="#cfe8d5"><title>Tue 10 Mar deliveries: 100%</title></rect><rect x="616" y="34" width="7" height="14" fill="#e07a6f"><title>Wed 11 Mar deliveries: 84%</title></rect><rect x="624" y="34" width="7" height="14" fill="#cfe8d5"><title>Thu 12 Mar deliveries: 100%</title></rect><rect x="632" y="34" width="7" height="14" fill="#cfe8d5"><title>Fri 13 Mar deliveries: 100%</title></rect><rect x="640" y="34" width="7" height="14" fill="#cfe8d5"><title>Sat 14 Mar deliveries: 100%</title></rect><rect x="648" y="34" width="7" height="14" fill="#cfe8d5"><title>Sun 15 Mar deliveries: 100%</title></rect><rect x="656" y="34" width="7" height="14" fill="#cfe8d5"><title>Mon 16 Mar deliveries: 100%</title></rect><rect x="664" y="34" width="7" height="14" fill="#cfe8d5"><title>Tue 17 Mar deliveries: 100%</title></rect><rect x="672" y="34" width="7" height="14" fill="#cfe8d5"><title>Wed 18 Mar deliveries: 100%</title></rect><rect x="680" y="34" width="7" height="14" fill="#cfe8d5"><title>Thu 19 Mar deliveries: 100%</title></rect><rect x="688" y="34" width="7" height="14" fill="#cfe8d5"><title>Fri 20 Mar deliveries: 100%</title></rect><rect x="696" y="34" width="7" height="14" fill="#cfe8d5"><title>Sat 21 Mar deliveries: 100%</title></rect><rect x="704" y="34" width="7" height="14" fill="#cfe8d5"><title>Sun 22 Mar deliveries: 100%</title></rect><rect x="712" y="34" width="7" height="14" fill="#cfe8d5"><title>Mon 23 Mar deliveries: 100%</title></rect><rect x="720" y="34" width="7" height="14" fill="#cfe8d5"><title>Tue 24 Mar deliveries: 100%</title></rect><rect x="728" y="34" width="7" height="14" fill="#cfe8d5"><title>Wed 25 Mar deliveries: 100%</title></rect><rect x="736" y="34" width="7" height="14" fill="#cfe8d5"><title>Thu 26 Mar deliveries: 100%</title></rect><rect x="744" y="34" width="7" height="14" fill="#cfe8d5"><title>Fri 27 Mar deliveries: 100%</title></rect><rect x="752" y="34" width="7" height="14" fill="#cfe8d5"><title>Sat 28 Mar deliveries: 100%</title></rect><rect x="760" y="34" width="7" height="14" fill="#cfe8d5"><title>Sun 29 Mar deliveries: 100%</title></rect><rect x="768" y="34" width="7" height="14" fill="#cfe8d5"><title>Mon 30 Mar deliveries: 100%</title></rect><rect x="776" y="34" width="7" height="14" fill="#cfe8d5"><title>Tue 31 Mar deliveries: 100%</title></rect><rect x="784" y="34" width="7" height="14" fill="#cfe8d5"><title>Wed 01 Apr deliveries: 100%</title></rect><rect x="792" y="34" width="7" height="14" fill="#cfe8d5"><title>Thu 02 Apr deliveries: 100%</title></rect><rect x="800" y="34" width="7" height="14" fill="#cfe8d5"><title>Fri 03 Apr deliveries: 100%</title></rect><rect x="808" y="34" width="7" height="14" fill="#cfe8d5"><title>Sat 04 Apr deliveries: 100%</title></rect><text x="90" y="61" class="lab" text-anchor="end">stock_counts</text><rect x="96" y="50" width="7" height="14" fill="#cfe8d5"><title>Mon 05 Jan stock_counts: 100%</title></rect><rect x="104" y="50" width="7" height="14" fill="#cfe8d5"><title>Tue 06 Jan stock_counts: 100%</title></rect><rect x="112" y="50" width="7" height="14" fill="#cfe8d5"><title>Wed 07 Jan stock_counts: 100%</title></rect><rect x="120" y="50" width="7" height="14" fill="#cfe8d5"><title>Thu 08 Jan stock_counts: 100%</title></rect><rect x="128" y="50" width="7" height="14" fill="#cfe8d5"><title>Fri 09 Jan stock_counts: 100%</title></rect><rect x="136" y="50" width="7" height="14" fill="#cfe8d5"><title>Sat 10 Jan stock_counts: 100%</title></rect><rect x="144" y="50" width="7" height="14" fill="#cfe8d5"><title>Sun 11 Jan stock_counts: 100%</title></rect><rect x="152" y="50" width="7" height="14" fill="#cfe8d5"><title>Mon 12 Jan stock_counts: 100%</title></rect><rect x="160" y="50" width="7" height="14" fill="#cfe8d5"><title>Tue 13 Jan stock_counts: 100%</title></rect><rect x="168" y="50" width="7" height="14" fill="#cfe8d5"><title>Wed 14 Jan stock_counts: 100%</title></rect><rect x="176" y="50" width="7" height="14" fill="#cfe8d5"><title>Thu 15 Jan stock_counts: 100%</title></rect><rect x="184" y="50" width="7" height="14" fill="#cfe8d5"><title>Fri 16 Jan stock_counts: 100%</title></rect><rect x="192" y="50" width="7" height="14" fill="#cfe8d5"><title>Sat 17 Jan stock_counts: 100%</title></rect><rect x="200" y="50" width="7" height="14" fill="#cfe8d5"><title>Sun 18 Jan stock_counts: 100%</title></rect><rect x="208" y="50" width="7" height="14" fill="#cfe8d5"><title>Mon 19 Jan stock_counts: 100%</title></rect><rect x="216" y="50" width="7" height="14" fill="#cfe8d5"><title>Tue 20 Jan stock_counts: 100%</title></rect><rect x="224" y="50" width="7" height="14" fill="#cfe8d5"><title>Wed 21 Jan stock_counts: 100%</title></rect><rect x="232" y="50" width="7" height="14" fill="#cfe8d5"><title>Thu 22 Jan stock_counts: 100%</title></rect><rect x="240" y="50" width="7" height="14" fill="#cfe8d5"><title>Fri 23 Jan stock_counts: 100%</title></rect><rect x="248" y="50" width="7" height="14" fill="#cfe8d5"><title>Sat 24 Jan stock_counts: 100%</title></rect><rect x="256" y="50" width="7" height="14" fill="#cfe8d5"><title>Sun 25 Jan stock_counts: 100%</title></rect><rect x="264" y="50" width="7" height="14" fill="#cfe8d5"><title>Mon 26 Jan stock_counts: 100%</title></rect><rect x="272" y="50" width="7" height="14" fill="#cfe8d5"><title>Tue 27 Jan stock_counts: 100%</title></rect><rect x="280" y="50" width="7" height="14" fill="#cfe8d5"><title>Wed 28 Jan stock_counts: 100%</title></rect><rect x="288" y="50" width="7" height="14" fill="#cfe8d5"><title>Thu 29 Jan stock_counts: 100%</title></rect><rect x="296" y="50" width="7" height="14" fill="#cfe8d5"><title>Fri 30 Jan stock_counts: 100%</title></rect><rect x="304" y="50" width="7" height="14" fill="#cfe8d5"><title>Sat 31 Jan stock_counts: 100%</title></rect><rect x="312" y="50" width="7" height="14" fill="#cfe8d5"><title>Sun 01 Feb stock_counts: 100%</title></rect><rect x="320" y="50" width="7" height="14" fill="#cfe8d5"><title>Mon 02 Feb stock_counts: 100%</title></rect><rect x="328" y="50" width="7" height="14" fill="#cfe8d5"><title>Tue 03 Feb stock_counts: 100%</title></rect><rect x="336" y="50" width="7" height="14" fill="#f3e3a2"><title>Wed 04 Feb stock_counts: 97%</title></rect><rect x="344" y="50" width="7" height="14" fill="#cfe8d5"><title>Thu 05 Feb stock_counts: 100%</title></rect><rect x="352" y="50" width="7" height="14" fill="#cfe8d5"><title>Fri 06 Feb stock_counts: 100%</title></rect><rect x="360" y="50" width="7" height="14" fill="#f2b880"><title>Sat 07 Feb stock_counts: 89%</title></rect><rect x="368" y="50" width="7" height="14" fill="#cfe8d5"><title>Sun 08 Feb stock_counts: 100%</title></rect><rect x="376" y="50" width="7" height="14" fill="#f3e3a2"><title>Mon 09 Feb stock_counts: 99%</title></rect><rect x="384" y="50" width="7" height="14" fill="#cfe8d5"><title>Tue 10 Feb stock_counts: 100%</title></rect><rect x="392" y="50" width="7" height="14" fill="#f2b880"><title>Wed 11 Feb stock_counts: 95%</title></rect><rect x="400" y="50" width="7" height="14" fill="#f3e3a2"><title>Thu 12 Feb stock_counts: 97%</title></rect><rect x="408" y="50" width="7" height="14" fill="#f3e3a2"><title>Fri 13 Feb stock_counts: 97%</title></rect><rect x="416" y="50" width="7" height="14" fill="#cfe8d5"><title>Sat 14 Feb stock_counts: 100%</title></rect><rect x="424" y="50" width="7" height="14" fill="#cfe8d5"><title>Sun 15 Feb stock_counts: 100%</title></rect><rect x="432" y="50" width="7" height="14" fill="#cfe8d5"><title>Mon 16 Feb stock_counts: 100%</title></rect><rect x="440" y="50" width="7" height="14" fill="#cfe8d5"><title>Tue 17 Feb stock_counts: 100%</title></rect><rect x="448" y="50" width="7" height="14" fill="#cfe8d5"><title>Wed 18 Feb stock_counts: 100%</title></rect><rect x="456" y="50" width="7" height="14" fill="#cfe8d5"><title>Thu 19 Feb stock_counts: 100%</title></rect><rect x="464" y="50" width="7" height="14" fill="#f3e3a2"><title>Fri 20 Feb stock_counts: 97%</title></rect><rect x="472" y="50" width="7" height="14" fill="#cfe8d5"><title>Sat 21 Feb stock_counts: 100%</title></rect><rect x="480" y="50" width="7" height="14" fill="#cfe8d5"><title>Sun 22 Feb stock_counts: 100%</title></rect><rect x="488" y="50" width="7" height="14" fill="#cfe8d5"><title>Mon 23 Feb stock_counts: 100%</title></rect><rect x="496" y="50" width="7" height="14" fill="#f3e3a2"><title>Tue 24 Feb stock_counts: 97%</title></rect><rect x="504" y="50" width="7" height="14" fill="#cfe8d5"><title>Wed 25 Feb stock_counts: 100%</title></rect><rect x="512" y="50" width="7" height="14" fill="#cfe8d5"><title>Thu 26 Feb stock_counts: 100%</title></rect><rect x="520" y="50" width="7" height="14" fill="#f3e3a2"><title>Fri 27 Feb stock_counts: 97%</title></rect><rect x="528" y="50" width="7" height="14" fill="#cfe8d5"><title>Sat 28 Feb stock_counts: 100%</title></rect><rect x="536" y="50" width="7" height="14" fill="#cfe8d5"><title>Sun 01 Mar stock_counts: 100%</title></rect><rect x="544" y="50" width="7" height="14" fill="#f2b880"><title>Mon 02 Mar stock_counts: 95%</title></rect><rect x="552" y="50" width="7" height="14" fill="#f3e3a2"><title>Tue 03 Mar stock_counts: 97%</title></rect><rect x="560" y="50" width="7" height="14" fill="#f3e3a2"><title>Wed 04 Mar stock_counts: 97%</title></rect><rect x="568" y="50" width="7" height="14" fill="#f3e3a2"><title>Thu 05 Mar stock_counts: 97%</title></rect><rect x="576" y="50" width="7" height="14" fill="#cfe8d5"><title>Fri 06 Mar stock_counts: 100%</title></rect><rect x="584" y="50" width="7" height="14" fill="#cfe8d5"><title>Sat 07 Mar stock_counts: 100%</title></rect><rect x="592" y="50" width="7" height="14" fill="#cfe8d5"><title>Sun 08 Mar stock_counts: 100%</title></rect><rect x="600" y="50" width="7" height="14" fill="#cfe8d5"><title>Mon 09 Mar stock_counts: 100%</title></rect><rect x="608" y="50" width="7" height="14" fill="#cfe8d5"><title>Tue 10 Mar stock_counts: 100%</title></rect><rect x="616" y="50" width="7" height="14" fill="#f2b880"><title>Wed 11 Mar stock_counts: 89%</title></rect><rect x="624" y="50" width="7" height="14" fill="#cfe8d5"><title>Thu 12 Mar stock_counts: 100%</title></rect><rect x="632" y="50" width="7" height="14" fill="#cfe8d5"><title>Fri 13 Mar stock_counts: 100%</title></rect><rect x="640" y="50" width="7" height="14" fill="#cfe8d5"><title>Sat 14 Mar stock_counts: 100%</title></rect><rect x="648" y="50" width="7" height="14" fill="#cfe8d5"><title>Sun 15 Mar stock_counts: 100%</title></rect><rect x="656" y="50" width="7" height="14" fill="#cfe8d5"><title>Mon 16 Mar stock_counts: 100%</title></rect><rect x="664" y="50" width="7" height="14" fill="#cfe8d5"><title>Tue 17 Mar stock_counts: 100%</title></rect><rect x="672" y="50" width="7" height="14" fill="#cfe8d5"><title>Wed 18 Mar stock_counts: 100%</title></rect><rect x="680" y="50" width="7" height="14" fill="#cfe8d5"><title>Thu 19 Mar stock_counts: 100%</title></rect><rect x="688" y="50" width="7" height="14" fill="#f3e3a2"><title>Fri 20 Mar stock_counts: 97%</title></rect><rect x="696" y="50" width="7" height="14" fill="#cfe8d5"><title>Sat 21 Mar stock_counts: 100%</title></rect><rect x="704" y="50" width="7" height="14" fill="#cfe8d5"><title>Sun 22 Mar stock_counts: 100%</title></rect><rect x="712" y="50" width="7" height="14" fill="#f3e3a2"><title>Mon 23 Mar stock_counts: 97%</title></rect><rect x="720" y="50" width="7" height="14" fill="#cfe8d5"><title>Tue 24 Mar stock_counts: 100%</title></rect><rect x="728" y="50" width="7" height="14" fill="#f3e3a2"><title>Wed 25 Mar stock_counts: 99%</title></rect><rect x="736" y="50" width="7" height="14" fill="#cfe8d5"><title>Thu 26 Mar stock_counts: 100%</title></rect><rect x="744" y="50" width="7" height="14" fill="#f2b880"><title>Fri 27 Mar stock_counts: 95%</title></rect><rect x="752" y="50" width="7" height="14" fill="#f3e3a2"><title>Sat 28 Mar stock_counts: 97%</title></rect><rect x="760" y="50" width="7" height="14" fill="#cfe8d5"><title>Sun 29 Mar stock_counts: 100%</title></rect><rect x="768" y="50" width="7" height="14" fill="#cfe8d5"><title>Mon 30 Mar stock_counts: 100%</title></rect><rect x="776" y="50" width="7" height="14" fill="#f3e3a2"><title>Tue 31 Mar stock_counts: 97%</title></rect><rect x="784" y="50" width="7" height="14" fill="#cfe8d5"><title>Wed 01 Apr stock_counts: 100%</title></rect><rect x="792" y="50" width="7" height="14" fill="#cfe8d5"><title>Thu 02 Apr stock_counts: 100%</title></rect><rect x="800" y="50" width="7" height="14" fill="#cfe8d5"><title>Fri 03 Apr stock_counts: 100%</title></rect><rect x="808" y="50" width="7" height="14" fill="#cfe8d5"><title>Sat 04 Apr stock_counts: 100%</title></rect><text x="90" y="77" class="lab" text-anchor="end">waste_log</text><rect x="96" y="66" width="7" height="14" fill="#cfe8d5"><title>Mon 05 Jan waste_log: 100%</title></rect><rect x="104" y="66" width="7" height="14" fill="#cfe8d5"><title>Tue 06 Jan waste_log: 100%</title></rect><rect x="112" y="66" width="7" height="14" fill="#cfe8d5"><title>Wed 07 Jan waste_log: 100%</title></rect><rect x="120" y="66" width="7" height="14" fill="#cfe8d5"><title>Thu 08 Jan waste_log: 100%</title></rect><rect x="128" y="66" width="7" height="14" fill="#cfe8d5"><title>Fri 09 Jan waste_log: 100%</title></rect><rect x="136" y="66" width="7" height="14" fill="#cfe8d5"><title>Sat 10 Jan waste_log: 100%</title></rect><rect x="144" y="66" width="7" height="14" fill="#cfe8d5"><title>Sun 11 Jan waste_log: 100%</title></rect><rect x="152" y="66" width="7" height="14" fill="#cfe8d5"><title>Mon 12 Jan waste_log: 100%</title></rect><rect x="160" y="66" width="7" height="14" fill="#cfe8d5"><title>Tue 13 Jan waste_log: 100%</title></rect><rect x="168" y="66" width="7" height="14" fill="#cfe8d5"><title>Wed 14 Jan waste_log: 100%</title></rect><rect x="176" y="66" width="7" height="14" fill="#cfe8d5"><title>Thu 15 Jan waste_log: 100%</title></rect><rect x="184" y="66" width="7" height="14" fill="#cfe8d5"><title>Fri 16 Jan waste_log: 100%</title></rect><rect x="192" y="66" width="7" height="14" fill="#cfe8d5"><title>Sat 17 Jan waste_log: 100%</title></rect><rect x="200" y="66" width="7" height="14" fill="#cfe8d5"><title>Sun 18 Jan waste_log: 100%</title></rect><rect x="208" y="66" width="7" height="14" fill="#cfe8d5"><title>Mon 19 Jan waste_log: 100%</title></rect><rect x="216" y="66" width="7" height="14" fill="#cfe8d5"><title>Tue 20 Jan waste_log: 100%</title></rect><rect x="224" y="66" width="7" height="14" fill="#cfe8d5"><title>Wed 21 Jan waste_log: 100%</title></rect><rect x="232" y="66" width="7" height="14" fill="#cfe8d5"><title>Thu 22 Jan waste_log: 100%</title></rect><rect x="240" y="66" width="7" height="14" fill="#cfe8d5"><title>Fri 23 Jan waste_log: 100%</title></rect><rect x="248" y="66" width="7" height="14" fill="#cfe8d5"><title>Sat 24 Jan waste_log: 100%</title></rect><rect x="256" y="66" width="7" height="14" fill="#cfe8d5"><title>Sun 25 Jan waste_log: 100%</title></rect><rect x="264" y="66" width="7" height="14" fill="#cfe8d5"><title>Mon 26 Jan waste_log: 100%</title></rect><rect x="272" y="66" width="7" height="14" fill="#cfe8d5"><title>Tue 27 Jan waste_log: 100%</title></rect><rect x="280" y="66" width="7" height="14" fill="#cfe8d5"><title>Wed 28 Jan waste_log: 100%</title></rect><rect x="288" y="66" width="7" height="14" fill="#cfe8d5"><title>Thu 29 Jan waste_log: 100%</title></rect><rect x="296" y="66" width="7" height="14" fill="#cfe8d5"><title>Fri 30 Jan waste_log: 100%</title></rect><rect x="304" y="66" width="7" height="14" fill="#cfe8d5"><title>Sat 31 Jan waste_log: 100%</title></rect><rect x="312" y="66" width="7" height="14" fill="#cfe8d5"><title>Sun 01 Feb waste_log: 100%</title></rect><rect x="320" y="66" width="7" height="14" fill="#cfe8d5"><title>Mon 02 Feb waste_log: 100%</title></rect><rect x="328" y="66" width="7" height="14" fill="#cfe8d5"><title>Tue 03 Feb waste_log: 100%</title></rect><rect x="336" y="66" width="7" height="14" fill="#cfe8d5"><title>Wed 04 Feb waste_log: 100%</title></rect><rect x="344" y="66" width="7" height="14" fill="#cfe8d5"><title>Thu 05 Feb waste_log: 100%</title></rect><rect x="352" y="66" width="7" height="14" fill="#cfe8d5"><title>Fri 06 Feb waste_log: 100%</title></rect><rect x="360" y="66" width="7" height="14" fill="#cfe8d5"><title>Sat 07 Feb waste_log: 100%</title></rect><rect x="368" y="66" width="7" height="14" fill="#cfe8d5"><title>Sun 08 Feb waste_log: 100%</title></rect><rect x="376" y="66" width="7" height="14" fill="#cfe8d5"><title>Mon 09 Feb waste_log: 100%</title></rect><rect x="384" y="66" width="7" height="14" fill="#cfe8d5"><title>Tue 10 Feb waste_log: 100%</title></rect><rect x="392" y="66" width="7" height="14" fill="#cfe8d5"><title>Wed 11 Feb waste_log: 100%</title></rect><rect x="400" y="66" width="7" height="14" fill="#cfe8d5"><title>Thu 12 Feb waste_log: 100%</title></rect><rect x="408" y="66" width="7" height="14" fill="#cfe8d5"><title>Fri 13 Feb waste_log: 100%</title></rect><rect x="416" y="66" width="7" height="14" fill="#cfe8d5"><title>Sat 14 Feb waste_log: 100%</title></rect><rect x="424" y="66" width="7" height="14" fill="#cfe8d5"><title>Sun 15 Feb waste_log: 100%</title></rect><rect x="432" y="66" width="7" height="14" fill="#cfe8d5"><title>Mon 16 Feb waste_log: 100%</title></rect><rect x="440" y="66" width="7" height="14" fill="#cfe8d5"><title>Tue 17 Feb waste_log: 100%</title></rect><rect x="448" y="66" width="7" height="14" fill="#cfe8d5"><title>Wed 18 Feb waste_log: 100%</title></rect><rect x="456" y="66" width="7" height="14" fill="#cfe8d5"><title>Thu 19 Feb waste_log: 100%</title></rect><rect x="464" y="66" width="7" height="14" fill="#cfe8d5"><title>Fri 20 Feb waste_log: 100%</title></rect><rect x="472" y="66" width="7" height="14" fill="#cfe8d5"><title>Sat 21 Feb waste_log: 100%</title></rect><rect x="480" y="66" width="7" height="14" fill="#cfe8d5"><title>Sun 22 Feb waste_log: 100%</title></rect><rect x="488" y="66" width="7" height="14" fill="#cfe8d5"><title>Mon 23 Feb waste_log: 100%</title></rect><rect x="496" y="66" width="7" height="14" fill="#f3e3a2"><title>Tue 24 Feb waste_log: 97%</title></rect><rect x="504" y="66" width="7" height="14" fill="#cfe8d5"><title>Wed 25 Feb waste_log: 100%</title></rect><rect x="512" y="66" width="7" height="14" fill="#cfe8d5"><title>Thu 26 Feb waste_log: 100%</title></rect><rect x="520" y="66" width="7" height="14" fill="#cfe8d5"><title>Fri 27 Feb waste_log: 100%</title></rect><rect x="528" y="66" width="7" height="14" fill="#cfe8d5"><title>Sat 28 Feb waste_log: 100%</title></rect><rect x="536" y="66" width="7" height="14" fill="#cfe8d5"><title>Sun 01 Mar waste_log: 100%</title></rect><rect x="544" y="66" width="7" height="14" fill="#cfe8d5"><title>Mon 02 Mar waste_log: 100%</title></rect><rect x="552" y="66" width="7" height="14" fill="#cfe8d5"><title>Tue 03 Mar waste_log: 100%</title></rect><rect x="560" y="66" width="7" height="14" fill="#cfe8d5"><title>Wed 04 Mar waste_log: 100%</title></rect><rect x="568" y="66" width="7" height="14" fill="#cfe8d5"><title>Thu 05 Mar waste_log: 100%</title></rect><rect x="576" y="66" width="7" height="14" fill="#cfe8d5"><title>Fri 06 Mar waste_log: 100%</title></rect><rect x="584" y="66" width="7" height="14" fill="#cfe8d5"><title>Sat 07 Mar waste_log: 100%</title></rect><rect x="592" y="66" width="7" height="14" fill="#cfe8d5"><title>Sun 08 Mar waste_log: 100%</title></rect><rect x="600" y="66" width="7" height="14" fill="#cfe8d5"><title>Mon 09 Mar waste_log: 100%</title></rect><rect x="608" y="66" width="7" height="14" fill="#cfe8d5"><title>Tue 10 Mar waste_log: 100%</title></rect><rect x="616" y="66" width="7" height="14" fill="#cfe8d5"><title>Wed 11 Mar waste_log: 100%</title></rect><rect x="624" y="66" width="7" height="14" fill="#cfe8d5"><title>Thu 12 Mar waste_log: 100%</title></rect><rect x="632" y="66" width="7" height="14" fill="#cfe8d5"><title>Fri 13 Mar waste_log: 100%</title></rect><rect x="640" y="66" width="7" height="14" fill="#cfe8d5"><title>Sat 14 Mar waste_log: 100%</title></rect><rect x="648" y="66" width="7" height="14" fill="#cfe8d5"><title>Sun 15 Mar waste_log: 100%</title></rect><rect x="656" y="66" width="7" height="14" fill="#e07a6f"><title>Mon 16 Mar waste_log: 50%</title></rect><rect x="664" y="66" width="7" height="14" fill="#cfe8d5"><title>Tue 17 Mar waste_log: 100%</title></rect><rect x="672" y="66" width="7" height="14" fill="#cfe8d5"><title>Wed 18 Mar waste_log: 100%</title></rect><rect x="680" y="66" width="7" height="14" fill="#cfe8d5"><title>Thu 19 Mar waste_log: 100%</title></rect><rect x="688" y="66" width="7" height="14" fill="#f3e3a2"><title>Fri 20 Mar waste_log: 97%</title></rect><rect x="696" y="66" width="7" height="14" fill="#cfe8d5"><title>Sat 21 Mar waste_log: 100%</title></rect><rect x="704" y="66" width="7" height="14" fill="#cfe8d5"><title>Sun 22 Mar waste_log: 100%</title></rect><rect x="712" y="66" width="7" height="14" fill="#cfe8d5"><title>Mon 23 Mar waste_log: 100%</title></rect><rect x="720" y="66" width="7" height="14" fill="#cfe8d5"><title>Tue 24 Mar waste_log: 100%</title></rect><rect x="728" y="66" width="7" height="14" fill="#cfe8d5"><title>Wed 25 Mar waste_log: 100%</title></rect><rect x="736" y="66" width="7" height="14" fill="#cfe8d5"><title>Thu 26 Mar waste_log: 100%</title></rect><rect x="744" y="66" width="7" height="14" fill="#cfe8d5"><title>Fri 27 Mar waste_log: 100%</title></rect><rect x="752" y="66" width="7" height="14" fill="#cfe8d5"><title>Sat 28 Mar waste_log: 100%</title></rect><rect x="760" y="66" width="7" height="14" fill="#cfe8d5"><title>Sun 29 Mar waste_log: 100%</title></rect><rect x="768" y="66" width="7" height="14" fill="#cfe8d5"><title>Mon 30 Mar waste_log: 100%</title></rect><rect x="776" y="66" width="7" height="14" fill="#cfe8d5"><title>Tue 31 Mar waste_log: 100%</title></rect><rect x="784" y="66" width="7" height="14" fill="#cfe8d5"><title>Wed 01 Apr waste_log: 100%</title></rect><rect x="792" y="66" width="7" height="14" fill="#cfe8d5"><title>Thu 02 Apr waste_log: 100%</title></rect><rect x="800" y="66" width="7" height="14" fill="#cfe8d5"><title>Fri 03 Apr waste_log: 100%</title></rect><rect x="808" y="66" width="7" height="14" fill="#cfe8d5"><title>Sat 04 Apr waste_log: 100%</title></rect><text x="96" y="13" class="lab">Jan</text><text x="312" y="13" class="lab">Feb</text><text x="536" y="13" class="lab">Mar</text><text x="784" y="13" class="lab">Apr</text><line x1="319" x2="319" y1="16" y2="82" class="warm"/><text x="322" y="96" class="lab">monitoring starts</text></svg>
+    <div class="legend">
+      <span><i style="background:#cfe8d5"></i>every check passed</span>
+      <span><i style="background:#f3e3a2"></i>a warning</span>
+      <span><i style="background:#f2b880"></i>some failures</span>
+      <span><i style="background:#e07a6f"></i>many failures</span>
+    </div>
+  </div>
+
+  <h2>Each store's numbers, with incidents marked</h2>
+  <div class="legend" style="margin-bottom:8px">
+    <span><i style="background:#2a9d8f"></i>explained</span><span><i style="background:#d99a1e"></i>probable</span><span><i style="background:#7b6cd9"></i>review</span>
+  </div>
+  <div class="stores">
+    
+    <div class="card store">
+      <h3>Fitzroy (S1)</h3>
+      <div class="pair">
+        <div>Revenue (usual $5,522)<svg viewBox="0 0 300 90" class="spark"><polyline points="4.0,45.8 7.3,49.9 10.6,43.5 13.8,44.9 17.1,40.5 20.4,31.1 23.7,35.0 27.0,48.2 30.2,47.1 33.5,47.7 36.8,48.0 40.1,40.0 43.4,33.1 46.7,39.5 49.9,48.3 53.2,45.3 56.5,47.5 59.8,42.1 63.1,43.2 66.3,33.2 69.6,35.7 72.9,46.9 76.2,48.1 79.5,48.6 82.7,46.3 86.0,39.9 89.3,31.4 92.6,35.9 95.9,48.7 99.1,44.7 102.4,4.0 105.7,43.5 109.0,39.7 112.3,31.9 115.6,31.1 118.8,45.2 122.1,46.6 125.4,45.8 128.7,42.1 132.0,44.4 135.2,29.6 138.5,30.1 141.8,45.7 145.1,46.3 148.4,45.3 151.6,41.6 154.9,86.0 158.2,25.2 161.5,37.7 164.8,46.3 168.0,45.9 171.3,40.5 174.6,55.1 177.9,35.4 181.2,32.3 184.4,27.9 187.7,50.0 191.0,43.8 194.3,45.3 197.6,41.6 200.9,36.7 204.1,22.3 207.4,31.2 210.7,45.1 214.0,43.8 217.3,45.3 220.5,40.3 223.8,36.1 227.1,26.0 230.4,28.1 233.7,46.6 236.9,44.5 240.2,43.5 243.5,43.8 246.8,35.7 250.1,30.1 253.3,35.8 256.6,44.6 259.9,45.3 263.2,43.6 266.5,41.6 269.8,35.3 273.0,27.0 276.3,33.6 279.6,43.7 282.9,86.0 286.2,43.1 289.4,36.2 292.7,36.5 296.0,25.8"/><a href="#20260204-S1"><circle cx="102.4" cy="4.0" r="3.5" fill="#2a9d8f"><title>Revenue at Fitzroy (S1) jumped to $10,563 (usual $4,948)</title></circle></a><a href="#20260207-S1"><circle cx="112.3" cy="31.9" r="3.5" fill="#2a9d8f"><title>Food cost at Fitzroy (S1) jumped to 1,840.8% (usual 29.9%)</title></circle></a><a href="#20260220-S1"><circle cx="154.9" cy="86.0" r="3.5" fill="#2a9d8f"><title>Revenue at Fitzroy (S1) dropped to $0 (usual $5,898)</title></circle></a><a href="#20260226-S1"><circle cx="174.6" cy="55.1" r="3.5" fill="#7b6cd9"><title>Orders at Fitzroy (S1) dropped to 228 (usual 338)</title></circle></a><a href="#20260302-S1"><circle cx="187.7" cy="50.0" r="3.5" fill="#2a9d8f"><title>Food cost at Fitzroy (S1) dropped to -32.8% (usual 29.6%)</title></circle></a><a href="#20260303-S1"><circle cx="191.0" cy="43.8" r="3.5" fill="#2a9d8f"><title>Food cost at Fitzroy (S1) jumped to 81.6% (usual 30.1%)</title></circle></a><a href="#20260311-S1"><circle cx="217.3" cy="45.3" r="3.5" fill="#2a9d8f"><title>Food cost at Fitzroy (S1) jumped to 8,513.7% (usual 30.2%)</title></circle></a><a href="#20260316-S1"><circle cx="233.7" cy="46.6" r="3.5" fill="#2a9d8f"><title>Waste at Fitzroy (S1) dropped to 0.0% (usual 1.0%)</title></circle></a><a href="#20260331-S1"><circle cx="282.9" cy="86.0" r="3.5" fill="#2a9d8f"><title>Revenue at Fitzroy (S1) dropped to $0 (usual $5,246)</title></circle></a></svg></div>
+        <div>Food cost % (usual 30.0%, axis capped at 60%)<svg viewBox="0 0 300 90" class="spark"><polyline points="7.3,46.1 10.6,45.3 13.8,45.4 17.1,45.4 20.4,45.3 23.7,45.0 27.0,45.9 30.2,45.0 33.5,44.8 36.8,45.2 40.1,44.2 43.4,45.1 46.7,44.6 49.9,45.4 53.2,44.9 56.5,44.4 59.8,45.0 63.1,45.6 66.3,43.7 69.6,44.3 72.9,44.1 76.2,45.2 79.5,44.7 82.7,44.8 86.0,45.5 89.3,46.4 92.6,44.9 95.9,46.4 99.1,44.8 102.4,65.5 105.7,45.5 109.0,44.5 112.3,4.0 115.6,45.2 118.8,45.7 122.1,44.5 125.4,44.7 128.7,44.8 132.0,44.4 135.2,44.3 138.5,44.5 141.8,44.6 145.1,44.9 148.4,43.7 151.6,44.6 158.2,44.5 161.5,43.4 164.8,46.3 168.0,45.2 171.3,46.2 174.6,47.0 177.9,45.3 181.2,45.3 184.4,45.6 187.7,130.8 191.0,4.0 194.3,46.0 197.6,46.2 200.9,45.3 204.1,45.9 207.4,45.4 210.7,44.7 214.0,44.9 217.3,4.0 220.5,43.9 223.8,46.2 227.1,44.9 230.4,44.7 233.7,43.9 236.9,45.4 240.2,45.3 243.5,44.9 246.8,45.1 250.1,45.9 253.3,45.3 256.6,44.8 259.9,45.5 263.2,45.9 266.5,43.5 269.8,45.2 273.0,44.3 276.3,45.6 279.6,44.0 286.2,45.0 289.4,45.3 292.7,44.9 296.0,45.0"/><a href="#20260204-S1"><circle cx="102.4" cy="65.5" r="3.5" fill="#2a9d8f"><title>Revenue at Fitzroy (S1) jumped to $10,563 (usual $4,948)</title></circle></a><a href="#20260207-S1"><circle cx="112.3" cy="4.0" r="3.5" fill="#2a9d8f"><title>Food cost at Fitzroy (S1) jumped to 1,840.8% (usual 29.9%) (off the scale)</title></circle></a><a href="#20260220-S1"><circle cx="154.9" cy="86.0" r="3.5" fill="#2a9d8f"><title>Revenue at Fitzroy (S1) dropped to $0 (usual $5,898)</title></circle></a><a href="#20260226-S1"><circle cx="174.6" cy="47.0" r="3.5" fill="#7b6cd9"><title>Orders at Fitzroy (S1) dropped to 228 (usual 338)</title></circle></a><a href="#20260302-S1"><circle cx="187.7" cy="130.8" r="3.5" fill="#2a9d8f"><title>Food cost at Fitzroy (S1) dropped to -32.8% (usual 29.6%)</title></circle></a><a href="#20260303-S1"><circle cx="191.0" cy="4.0" r="3.5" fill="#2a9d8f"><title>Food cost at Fitzroy (S1) jumped to 81.6% (usual 30.1%) (off the scale)</title></circle></a><a href="#20260311-S1"><circle cx="217.3" cy="4.0" r="3.5" fill="#2a9d8f"><title>Food cost at Fitzroy (S1) jumped to 8,513.7% (usual 30.2%) (off the scale)</title></circle></a><a href="#20260316-S1"><circle cx="233.7" cy="43.9" r="3.5" fill="#2a9d8f"><title>Waste at Fitzroy (S1) dropped to 0.0% (usual 1.0%)</title></circle></a><a href="#20260331-S1"><circle cx="282.9" cy="86.0" r="3.5" fill="#2a9d8f"><title>Revenue at Fitzroy (S1) dropped to $0 (usual $5,246)</title></circle></a></svg></div>
+      </div>
+    </div>
+    
+    <div class="card store">
+      <h3>Carlton (S2)</h3>
+      <div class="pair">
+        <div>Revenue (usual $4,857)<svg viewBox="0 0 300 90" class="spark"><polyline points="4.0,46.6 7.3,43.5 10.6,48.1 13.8,42.0 17.1,40.5 20.4,33.2 23.7,33.2 27.0,51.2 30.2,42.8 33.5,45.6 36.8,42.6 40.1,40.0 43.4,29.7 46.7,34.6 49.9,45.8 53.2,49.2 56.5,47.4 59.8,41.6 63.1,35.5 66.3,28.0 69.6,36.7 72.9,45.9 76.2,44.3 79.5,43.8 82.7,46.3 86.0,41.3 89.3,25.2 92.6,35.0 95.9,43.4 99.1,47.0 102.4,44.9 105.7,41.8 109.0,35.5 112.3,29.8 115.6,37.5 118.8,46.1 122.1,45.9 125.4,44.7 128.7,47.9 132.0,86.0 135.2,28.6 138.5,31.6 141.8,48.9 145.1,44.2 148.4,44.0 151.6,41.9 154.9,38.3 158.2,29.1 161.5,32.7 164.8,48.9 168.0,44.5 171.3,44.6 174.6,40.4 177.9,39.5 181.2,29.3 184.4,26.3 187.7,45.5 191.0,45.6 194.3,44.2 197.6,38.0 200.9,36.9 204.1,29.7 207.4,31.5 210.7,65.8 214.0,42.1 217.3,40.5 220.5,37.3 223.8,40.2 227.1,31.8 230.4,31.4 233.7,46.9 236.9,46.1 240.2,39.5 243.5,39.6 246.8,31.1 250.1,19.3 253.3,33.1 256.6,4.0 259.9,42.6 263.2,44.3 266.5,36.4 269.8,29.1 273.0,30.3 276.3,31.3 279.6,42.5 282.9,45.6 286.2,41.7 289.4,37.3 292.7,32.2 296.0,24.4"/><a href="#20260207-S2"><circle cx="112.3" cy="29.8" r="3.5" fill="#2a9d8f"><title>Food cost at Carlton (S2) jumped to 1,937.8% (usual 30.1%)</title></circle></a><a href="#20260213-S2"><circle cx="132.0" cy="86.0" r="3.5" fill="#2a9d8f"><title>Revenue at Carlton (S2) dropped to $0 (usual $4,953)</title></circle></a><a href="#20260224-S2"><circle cx="168.0" cy="44.5" r="3.5" fill="#2a9d8f"><title>Waste at Carlton (S2) jumped to 74.3% (usual 1.0%)</title></circle></a><a href="#20260309-S2"><circle cx="210.7" cy="65.8" r="3.5" fill="#7b6cd9"><title>Orders at Carlton (S2) dropped to 136 (usual 264)</title></circle></a><a href="#20260311-S2"><circle cx="217.3" cy="40.5" r="3.5" fill="#2a9d8f"><title>Food cost at Carlton (S2) jumped to 5,583.6% (usual 30.2%)</title></circle></a><a href="#20260316-S2"><circle cx="233.7" cy="46.9" r="3.5" fill="#2a9d8f"><title>Waste at Carlton (S2) dropped to 0.0% (usual 1.0%)</title></circle></a><a href="#20260323-S2"><circle cx="256.6" cy="4.0" r="3.5" fill="#2a9d8f"><title>Revenue at Carlton (S2) jumped to $8,829 (usual $3,992)</title></circle></a></svg></div>
+        <div>Food cost % (usual 30.0%, axis capped at 60%)<svg viewBox="0 0 300 90" class="spark"><polyline points="7.3,45.7 10.6,44.4 13.8,45.2 17.1,45.9 20.4,44.7 23.7,44.4 27.0,46.4 30.2,45.0 33.5,45.3 36.8,44.2 40.1,44.5 43.4,45.2 46.7,44.4 49.9,46.2 53.2,44.8 56.5,44.7 59.8,45.5 63.1,44.9 66.3,44.0 69.6,44.1 72.9,44.6 76.2,44.3 79.5,43.4 82.7,46.2 86.0,44.8 89.3,45.0 92.6,45.2 95.9,45.0 99.1,45.4 102.4,44.3 105.7,44.0 109.0,44.7 112.3,4.0 115.6,45.2 118.8,44.9 122.1,44.9 125.4,45.2 128.7,43.3 135.2,45.4 138.5,44.5 141.8,43.1 145.1,44.8 148.4,44.1 151.6,44.8 154.9,44.7 158.2,43.9 161.5,44.8 164.8,44.0 168.0,46.0 171.3,46.1 174.6,45.0 177.9,45.0 181.2,44.8 184.4,45.4 187.7,44.4 191.0,45.3 194.3,46.1 197.6,45.2 200.9,45.8 204.1,46.5 207.4,44.4 210.7,45.8 214.0,45.6 217.3,4.0 220.5,46.1 223.8,45.4 227.1,45.3 230.4,45.1 233.7,44.8 236.9,45.6 240.2,45.8 243.5,45.4 246.8,45.6 250.1,46.0 253.3,45.8 256.6,66.1 259.9,44.0 263.2,45.0 266.5,43.8 269.8,44.9 273.0,44.3 276.3,45.4 279.6,44.1 282.9,45.1 286.2,45.3 289.4,45.6 292.7,44.1 296.0,45.0"/><a href="#20260207-S2"><circle cx="112.3" cy="4.0" r="3.5" fill="#2a9d8f"><title>Food cost at Carlton (S2) jumped to 1,937.8% (usual 30.1%) (off the scale)</title></circle></a><a href="#20260213-S2"><circle cx="132.0" cy="86.0" r="3.5" fill="#2a9d8f"><title>Revenue at Carlton (S2) dropped to $0 (usual $4,953)</title></circle></a><a href="#20260224-S2"><circle cx="168.0" cy="46.0" r="3.5" fill="#2a9d8f"><title>Waste at Carlton (S2) jumped to 74.3% (usual 1.0%)</title></circle></a><a href="#20260309-S2"><circle cx="210.7" cy="45.8" r="3.5" fill="#7b6cd9"><title>Orders at Carlton (S2) dropped to 136 (usual 264)</title></circle></a><a href="#20260311-S2"><circle cx="217.3" cy="4.0" r="3.5" fill="#2a9d8f"><title>Food cost at Carlton (S2) jumped to 5,583.6% (usual 30.2%) (off the scale)</title></circle></a><a href="#20260316-S2"><circle cx="233.7" cy="44.8" r="3.5" fill="#2a9d8f"><title>Waste at Carlton (S2) dropped to 0.0% (usual 1.0%)</title></circle></a><a href="#20260323-S2"><circle cx="256.6" cy="66.1" r="3.5" fill="#2a9d8f"><title>Revenue at Carlton (S2) jumped to $8,829 (usual $3,992)</title></circle></a></svg></div>
+      </div>
+    </div>
+    
+    <div class="card store">
+      <h3>Richmond (S3)</h3>
+      <div class="pair">
+        <div>Revenue (usual $6,623)<svg viewBox="0 0 300 90" class="spark"><polyline points="4.0,50.0 7.3,46.9 10.6,48.4 13.8,43.8 17.1,39.1 20.4,31.7 23.7,32.2 27.0,45.1 30.2,48.3 33.5,43.9 36.8,47.7 40.1,38.7 43.4,27.9 46.7,30.9 49.9,47.7 53.2,45.0 56.5,43.9 59.8,41.7 63.1,36.9 66.3,26.0 69.6,28.5 72.9,51.2 76.2,44.4 79.5,48.7 82.7,41.1 86.0,39.3 89.3,31.2 92.6,33.7 95.9,47.2 99.1,41.9 102.4,41.5 105.7,44.3 109.0,40.0 112.3,27.5 115.6,34.7 118.8,47.6 122.1,43.9 125.4,43.7 128.7,41.1 132.0,39.3 135.2,30.0 138.5,36.2 141.8,35.6 145.1,35.6 148.4,29.1 151.6,24.6 154.9,21.6 158.2,11.0 161.5,14.7 164.8,47.4 168.0,46.0 171.3,44.0 174.6,40.5 177.9,34.1 181.2,24.5 184.4,34.4 187.7,46.3 191.0,44.9 194.3,86.0 197.6,86.0 200.9,33.6 204.1,25.7 207.4,29.0 210.7,41.6 214.0,43.9 217.3,40.0 220.5,43.1 223.8,4.0 227.1,28.7 230.4,29.0 233.7,45.7 236.9,38.6 240.2,41.0 243.5,37.0 246.8,33.0 250.1,26.6 253.3,32.5 256.6,40.9 259.9,41.1 263.2,43.2 266.5,41.9 269.8,34.7 273.0,19.5 276.3,29.9 279.6,43.2 282.9,45.6 286.2,42.8 289.4,38.9 292.7,32.1 296.0,28.2"/><a href="#20260207-S3"><circle cx="112.3" cy="27.5" r="3.5" fill="#2a9d8f"><title>Food cost at Richmond (S3) jumped to 1,761.5% (usual 30.0%)</title></circle></a><a href="#20260216-S3"><circle cx="141.8" cy="35.6" r="3.5" fill="#7b6cd9"><title>Revenue at Richmond (S3) jumped to $7,267 (usual $5,525)</title></circle></a><a href="#20260217-S3"><circle cx="145.1" cy="35.6" r="3.5" fill="#7b6cd9"><title>Orders at Richmond (S3) jumped to 500 (usual 352)</title></circle></a><a href="#20260218-S3"><circle cx="148.4" cy="29.1" r="3.5" fill="#7b6cd9"><title>Revenue at Richmond (S3) jumped to $8,204 (usual $6,063)</title></circle></a><a href="#20260219-S3"><circle cx="151.6" cy="24.6" r="3.5" fill="#7b6cd9"><title>Orders at Richmond (S3) jumped to 556 (usual 378)</title></circle></a><a href="#20260220-S3"><circle cx="154.9" cy="21.6" r="3.5" fill="#7b6cd9"><title>Orders at Richmond (S3) jumped to 594 (usual 418)</title></circle></a><a href="#20260221-S3"><circle cx="158.2" cy="11.0" r="3.5" fill="#7b6cd9"><title>Orders at Richmond (S3) jumped to 695 (usual 496)</title></circle></a><a href="#20260222-S3"><circle cx="161.5" cy="14.7" r="3.5" fill="#7b6cd9"><title>Revenue at Richmond (S3) jumped to $10,267 (usual $7,644)</title></circle></a><a href="#20260304-S3"><circle cx="194.3" cy="86.0" r="3.5" fill="#2a9d8f"><title>Revenue at Richmond (S3) dropped to $0 (usual $6,062)</title></circle></a><a href="#20260305-S3"><circle cx="197.6" cy="86.0" r="3.5" fill="#2a9d8f"><title>Revenue at Richmond (S3) dropped to $0 (usual $6,464)</title></circle></a><a href="#20260311-S3"><circle cx="217.3" cy="40.0" r="3.5" fill="#2a9d8f"><title>Food cost at Richmond (S3) jumped to 7,317.3% (usual 30.3%)</title></circle></a><a href="#20260313-S3"><circle cx="223.8" cy="4.0" r="3.5" fill="#2a9d8f"><title>Revenue at Richmond (S3) jumped to $11,815 (usual $6,732)</title></circle></a><a href="#20260316-S3"><circle cx="233.7" cy="45.7" r="3.5" fill="#2a9d8f"><title>Waste at Richmond (S3) dropped to 0.0% (usual 1.0%)</title></circle></a><a href="#20260320-S3"><circle cx="246.8" cy="33.0" r="3.5" fill="#2a9d8f"><title>Waste at Richmond (S3) jumped to 40.7% (usual 1.1%)</title></circle></a><a href="#20260327-S3"><circle cx="269.8" cy="34.7" r="3.5" fill="#2a9d8f"><title>Food cost at Richmond (S3) dropped to -30.2% (usual 30.4%)</title></circle></a><a href="#20260328-S3"><circle cx="273.0" cy="19.5" r="3.5" fill="#2a9d8f"><title>Food cost at Richmond (S3) jumped to 76.8% (usual 30.2%)</title></circle></a></svg></div>
+        <div>Food cost % (usual 30.1%, axis capped at 60%)<svg viewBox="0 0 300 90" class="spark"><polyline points="7.3,46.3 10.6,44.7 13.8,44.6 17.1,46.7 20.4,44.5 23.7,44.4 27.0,43.8 30.2,46.6 33.5,44.6 36.8,45.6 40.1,46.0 43.4,45.4 46.7,44.1 49.9,46.0 53.2,45.5 56.5,44.8 59.8,44.7 63.1,45.5 66.3,45.9 69.6,45.6 72.9,43.4 76.2,44.7 79.5,44.3 82.7,44.8 86.0,46.2 89.3,43.4 92.6,45.0 95.9,44.9 99.1,44.9 102.4,44.9 105.7,44.4 109.0,44.8 112.3,4.0 115.6,44.1 118.8,44.1 122.1,43.8 125.4,46.1 128.7,45.2 132.0,44.1 135.2,44.0 138.5,44.9 141.8,43.9 145.1,42.9 148.4,44.9 151.6,45.3 154.9,43.6 158.2,45.1 161.5,43.7 164.8,45.6 168.0,46.4 171.3,44.3 174.6,45.6 177.9,46.2 181.2,44.8 184.4,45.8 187.7,45.5 191.0,44.7 200.9,44.4 204.1,45.3 207.4,44.9 210.7,46.5 214.0,44.3 217.3,4.0 220.5,45.4 223.8,60.7 227.1,45.2 230.4,45.4 233.7,44.2 236.9,45.5 240.2,44.3 243.5,46.1 246.8,45.7 250.1,44.7 253.3,45.4 256.6,45.4 259.9,45.6 263.2,44.2 266.5,44.1 269.8,127.3 273.0,4.0 276.3,44.6 279.6,44.8 282.9,44.4 286.2,44.4 289.4,43.9 292.7,45.8 296.0,43.4"/><a href="#20260207-S3"><circle cx="112.3" cy="4.0" r="3.5" fill="#2a9d8f"><title>Food cost at Richmond (S3) jumped to 1,761.5% (usual 30.0%) (off the scale)</title></circle></a><a href="#20260216-S3"><circle cx="141.8" cy="43.9" r="3.5" fill="#7b6cd9"><title>Revenue at Richmond (S3) jumped to $7,267 (usual $5,525)</title></circle></a><a href="#20260217-S3"><circle cx="145.1" cy="42.9" r="3.5" fill="#7b6cd9"><title>Orders at Richmond (S3) jumped to 500 (usual 352)</title></circle></a><a href="#20260218-S3"><circle cx="148.4" cy="44.9" r="3.5" fill="#7b6cd9"><title>Revenue at Richmond (S3) jumped to $8,204 (usual $6,063)</title></circle></a><a href="#20260219-S3"><circle cx="151.6" cy="45.3" r="3.5" fill="#7b6cd9"><title>Orders at Richmond (S3) jumped to 556 (usual 378)</title></circle></a><a href="#20260220-S3"><circle cx="154.9" cy="43.6" r="3.5" fill="#7b6cd9"><title>Orders at Richmond (S3) jumped to 594 (usual 418)</title></circle></a><a href="#20260221-S3"><circle cx="158.2" cy="45.1" r="3.5" fill="#7b6cd9"><title>Orders at Richmond (S3) jumped to 695 (usual 496)</title></circle></a><a href="#20260222-S3"><circle cx="161.5" cy="43.7" r="3.5" fill="#7b6cd9"><title>Revenue at Richmond (S3) jumped to $10,267 (usual $7,644)</title></circle></a><a href="#20260304-S3"><circle cx="194.3" cy="86.0" r="3.5" fill="#2a9d8f"><title>Revenue at Richmond (S3) dropped to $0 (usual $6,062)</title></circle></a><a href="#20260305-S3"><circle cx="197.6" cy="86.0" r="3.5" fill="#2a9d8f"><title>Revenue at Richmond (S3) dropped to $0 (usual $6,464)</title></circle></a><a href="#20260311-S3"><circle cx="217.3" cy="4.0" r="3.5" fill="#2a9d8f"><title>Food cost at Richmond (S3) jumped to 7,317.3% (usual 30.3%) (off the scale)</title></circle></a><a href="#20260313-S3"><circle cx="223.8" cy="60.7" r="3.5" fill="#2a9d8f"><title>Revenue at Richmond (S3) jumped to $11,815 (usual $6,732)</title></circle></a><a href="#20260316-S3"><circle cx="233.7" cy="44.2" r="3.5" fill="#2a9d8f"><title>Waste at Richmond (S3) dropped to 0.0% (usual 1.0%)</title></circle></a><a href="#20260320-S3"><circle cx="246.8" cy="45.7" r="3.5" fill="#2a9d8f"><title>Waste at Richmond (S3) jumped to 40.7% (usual 1.1%)</title></circle></a><a href="#20260327-S3"><circle cx="269.8" cy="127.3" r="3.5" fill="#2a9d8f"><title>Food cost at Richmond (S3) dropped to -30.2% (usual 30.4%)</title></circle></a><a href="#20260328-S3"><circle cx="273.0" cy="4.0" r="3.5" fill="#2a9d8f"><title>Food cost at Richmond (S3) jumped to 76.8% (usual 30.2%) (off the scale)</title></circle></a></svg></div>
+      </div>
+    </div>
+    
+    <div class="card store">
+      <h3>Docklands (S4)</h3>
+      <div class="pair">
+        <div>Revenue (usual $4,312)<svg viewBox="0 0 300 90" class="spark"><polyline points="4.0,54.1 7.3,51.8 10.6,57.5 13.8,47.6 17.1,48.6 20.4,37.9 23.7,44.0 27.0,55.4 30.2,53.8 33.5,50.4 36.8,47.8 40.1,47.8 43.4,38.6 46.7,42.0 49.9,57.2 53.2,52.2 56.5,51.7 59.8,53.7 63.1,48.0 66.3,41.2 69.6,43.7 72.9,51.2 76.2,52.6 79.5,51.0 82.7,53.6 86.0,47.4 89.3,37.8 92.6,41.9 95.9,54.6 99.1,55.3 102.4,54.2 105.7,53.8 109.0,49.9 112.3,37.6 115.6,38.1 118.8,54.9 122.1,56.1 125.4,53.0 128.7,53.1 132.0,48.5 135.2,37.9 138.5,45.5 141.8,51.2 145.1,54.0 148.4,32.7 151.6,49.8 154.9,47.5 158.2,38.0 161.5,44.2 164.8,54.6 168.0,52.0 171.3,53.3 174.6,47.8 177.9,4.0 181.2,36.1 184.4,39.9 187.7,54.6 191.0,52.0 194.3,53.0 197.6,50.3 200.9,47.0 204.1,35.6 207.4,37.7 210.7,48.2 214.0,48.1 217.3,49.4 220.5,45.3 223.8,44.9 227.1,37.3 230.4,42.4 233.7,53.2 236.9,52.7 240.2,51.2 243.5,43.0 246.8,45.3 250.1,36.0 253.3,39.1 256.6,52.1 259.9,50.8 263.2,51.0 266.5,47.6 269.8,42.9 273.0,33.5 276.3,42.9 279.6,53.4 282.9,53.8 286.2,52.2 289.4,45.5 292.7,86.0 296.0,37.2"/><a href="#20260207-S4"><circle cx="112.3" cy="37.6" r="3.5" fill="#2a9d8f"><title>Food cost at Docklands (S4) jumped to 1,579.0% (usual 30.1%)</title></circle></a><a href="#20260211-S4"><circle cx="125.4" cy="53.0" r="3.5" fill="#2a9d8f"><title>Food cost at Docklands (S4) dropped to -95.5% (usual 29.9%)</title></circle></a><a href="#20260212-S4"><circle cx="128.7" cy="53.1" r="3.5" fill="#2a9d8f"><title>Food cost at Docklands (S4) jumped to 157.1% (usual 30.0%)</title></circle></a><a href="#20260218-S4"><circle cx="148.4" cy="32.7" r="3.5" fill="#2a9d8f"><title>Average order value at Docklands (S4) jumped to $25.59 (usual $16.29)</title></circle></a><a href="#20260227-S4"><circle cx="177.9" cy="4.0" r="3.5" fill="#2a9d8f"><title>Revenue at Docklands (S4) jumped to $9,442 (usual $4,387)</title></circle></a><a href="#20260311-S4"><circle cx="217.3" cy="49.4" r="3.5" fill="#2a9d8f"><title>Food cost at Docklands (S4) jumped to 8,388.1% (usual 29.8%)</title></circle></a><a href="#20260316-S4"><circle cx="233.7" cy="53.2" r="3.5" fill="#2a9d8f"><title>Waste at Docklands (S4) dropped to 0.0% (usual 1.1%)</title></circle></a><a href="#20260403-S4"><circle cx="292.7" cy="86.0" r="3.5" fill="#7b6cd9"><title>Orders at Docklands (S4) dropped to 0 (usual 283)</title></circle></a></svg></div>
+        <div>Food cost % (usual 30.1%, axis capped at 60%)<svg viewBox="0 0 300 90" class="spark"><polyline points="7.3,44.6 10.6,44.6 13.8,45.0 17.1,43.7 20.4,44.7 23.7,45.3 27.0,46.0 30.2,44.4 33.5,46.0 36.8,45.9 40.1,44.9 43.4,45.0 46.7,44.3 49.9,46.7 53.2,44.3 56.5,45.1 59.8,44.4 63.1,46.2 66.3,45.0 69.6,44.8 72.9,44.5 76.2,43.7 79.5,45.1 82.7,45.6 86.0,45.2 89.3,44.8 92.6,45.0 95.9,42.9 99.1,44.9 102.4,45.3 105.7,45.1 109.0,45.5 112.3,4.0 115.6,45.1 118.8,45.2 122.1,43.2 125.4,216.5 128.7,4.0 132.0,43.7 135.2,44.5 138.5,44.5 141.8,45.0 145.1,44.7 148.4,59.6 151.6,45.5 154.9,42.9 158.2,44.8 161.5,43.0 164.8,45.3 168.0,45.0 171.3,45.2 174.6,45.4 177.9,65.6 181.2,45.1 184.4,44.5 187.7,44.4 191.0,45.5 194.3,46.3 197.6,44.9 200.9,44.7 204.1,46.3 207.4,45.4 210.7,46.5 214.0,45.0 217.3,4.0 220.5,45.1 223.8,45.1 227.1,44.7 230.4,44.5 233.7,44.9 236.9,44.4 240.2,44.0 243.5,45.0 246.8,44.9 250.1,43.7 253.3,45.6 256.6,44.1 259.9,45.5 263.2,44.6 266.5,44.8 269.8,45.3 273.0,45.1 276.3,43.7 279.6,44.3 282.9,45.4 286.2,43.8 289.4,44.8 296.0,44.3"/><a href="#20260207-S4"><circle cx="112.3" cy="4.0" r="3.5" fill="#2a9d8f"><title>Food cost at Docklands (S4) jumped to 1,579.0% (usual 30.1%) (off the scale)</title></circle></a><a href="#20260211-S4"><circle cx="125.4" cy="216.5" r="3.5" fill="#2a9d8f"><title>Food cost at Docklands (S4) dropped to -95.5% (usual 29.9%)</title></circle></a><a href="#20260212-S4"><circle cx="128.7" cy="4.0" r="3.5" fill="#2a9d8f"><title>Food cost at Docklands (S4) jumped to 157.1% (usual 30.0%) (off the scale)</title></circle></a><a href="#20260218-S4"><circle cx="148.4" cy="59.6" r="3.5" fill="#2a9d8f"><title>Average order value at Docklands (S4) jumped to $25.59 (usual $16.29)</title></circle></a><a href="#20260227-S4"><circle cx="177.9" cy="65.6" r="3.5" fill="#2a9d8f"><title>Revenue at Docklands (S4) jumped to $9,442 (usual $4,387)</title></circle></a><a href="#20260311-S4"><circle cx="217.3" cy="4.0" r="3.5" fill="#2a9d8f"><title>Food cost at Docklands (S4) jumped to 8,388.1% (usual 29.8%) (off the scale)</title></circle></a><a href="#20260316-S4"><circle cx="233.7" cy="44.9" r="3.5" fill="#2a9d8f"><title>Waste at Docklands (S4) dropped to 0.0% (usual 1.1%)</title></circle></a><a href="#20260403-S4"><circle cx="292.7" cy="86.0" r="3.5" fill="#7b6cd9"><title>Orders at Docklands (S4) dropped to 0 (usual 283)</title></circle></a></svg></div>
+      </div>
+    </div>
+    
+  </div>
+
+  <h2>Incidents, newest first</h2>
+  <table class="list">
+    <tr><th>Date</th><th>Store</th><th>Tier</th><th>What happened</th></tr>
+    
+    <tr id="20260403-S4">
+      <td>Fri 03 Apr</td>
+      <td>S4</td>
+      <td><span class="tier" style="background:#7b6cd9">review</span></td>
+      <td>Orders at Docklands (S4) dropped to 0 (usual 283)
+        <details><summary>Report</summary><div class="report"><h3>Orders at Docklands (S4) dropped to 0 (usual 283)</h3>
+<p><strong>Docklands (S4) · Fri 03 Apr 2026 · Needs review</strong> (incident 20260403-S4)</p>
+<p><strong>What moved</strong></p>
+<ul>
+<li>Orders fell to 0 against a usual 283 (robust z -20.0).</li>
+<li>Revenue fell to $0 against a usual $4,688 (robust z -16.0).</li>
+</ul>
+<p><strong>Most likely cause</strong></p>
+<p>Every check on the data behind these numbers passed. The change may be real.</p>
+<p>Also flagged, but not an explanation:</p>
+<ul>
+<li>S4 sent 0 sales lines; a usual Friday has about 447 (robust z -20.0). (check <code>pos_sales.volume</code>)</li>
+</ul>
+<p><strong>Suggested next step:</strong> Ask the store whether something changed (a closure, a promotion, broken equipment) before acting on the number.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260331-S1">
+      <td>Tue 31 Mar</td>
+      <td>S1</td>
+      <td><span class="tier" style="background:#2a9d8f">explained</span></td>
+      <td>Revenue at Fitzroy (S1) dropped to $0 (usual $5,246)<br><code>pos_sales.freshness</code>
+        <details><summary>Report</summary><div class="report"><h3>Revenue at Fitzroy (S1) dropped to $0 (usual $5,246)</h3>
+<p><strong>Fitzroy (S1) · Tue 31 Mar 2026 · Explained</strong> (incident 20260331-S1)</p>
+<p><strong>What moved</strong></p>
+<ul>
+<li>Orders fell to 0 against a usual 311 (robust z -20.0).</li>
+<li>Revenue fell to $0 against a usual $5,246 (robust z -20.0).</li>
+</ul>
+<p><strong>Most likely cause</strong></p>
+<ol>
+<li>pos_sales_S1.csv had not arrived by the 10:00 run. (check <code>pos_sales.freshness</code>)</li>
+</ol>
+<p><strong>Owner:</strong> Store Operations (contact: Store manager)</p>
+<p>The business itself probably didn&#x27;t change: the number moved because of the data.</p>
+<p><strong>Suggested next step:</strong> Chase Store Operations for the missing file. Until it arrives, treat this day&#x27;s numbers for the store as incomplete.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260328-S3">
+      <td>Sat 28 Mar</td>
+      <td>S3</td>
+      <td><span class="tier" style="background:#2a9d8f">explained</span></td>
+      <td>Food cost at Richmond (S3) jumped to 76.8% (usual 30.2%)<br><code>stock_counts.balance</code>
+        <details><summary>Report</summary><div class="report"><h3>Food cost at Richmond (S3) jumped to 76.8% (usual 30.2%)</h3>
+<p><strong>Richmond (S3) · Sat 28 Mar 2026 · Explained</strong> (incident 20260328-S3)</p>
+<p><strong>What moved</strong></p>
+<ul>
+<li>Food cost rose to 76.8% against a usual 30.2% (robust z +30.9).</li>
+</ul>
+<p><strong>Most likely cause</strong></p>
+<ol>
+<li>1 ingredient at S3 doesn&#x27;t add up: counted stock differs from yesterday&#x27;s count plus deliveries, minus sales usage and waste. Worst is chicken breast: counted 14.2 kg, expected about 207.73 (37.9 days of usage out). (check <code>stock_counts.balance</code>)</li>
+</ol>
+<p><strong>Owner:</strong> Store Operations (contact: Closing shift lead)</p>
+<p>The business itself probably didn&#x27;t change: the number moved because of the data.</p>
+<p><strong>Rows behind it</strong></p>
+<table class='rows'><tr><th>ingredient_id</th><th>ingredient_name</th><th>unit</th><th>counted</th><th>expected</th><th>gap_days</th></tr><tr><td>I22</td><td>Chicken breast</td><td>kg</td><td>14.2</td><td>207.7</td><td>37.95</td></tr></table>
+<p><strong>Suggested next step:</strong> Recount the flagged items, and check yesterday&#x27;s count, before trusting today&#x27;s food cost.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260327-S3">
+      <td>Fri 27 Mar</td>
+      <td>S3</td>
+      <td><span class="tier" style="background:#2a9d8f">explained</span></td>
+      <td>Food cost at Richmond (S3) dropped to -30.2% (usual 30.4%)<br><code>stock_counts.range.on_hand_qty</code>
+        <details><summary>Report</summary><div class="report"><h3>Food cost at Richmond (S3) dropped to -30.2% (usual 30.4%)</h3>
+<p><strong>Richmond (S3) · Fri 27 Mar 2026 · Explained</strong> (incident 20260327-S3)</p>
+<p><strong>What moved</strong></p>
+<ul>
+<li>Food cost fell to -30.2% against a usual 30.4% (robust z -39.8).</li>
+</ul>
+<p><strong>Most likely cause</strong></p>
+<ol>
+<li>1 of 25 rows have on_hand_qty out of range. For example on_hand_qty = 214.8 (expected at most 65.59). (check <code>stock_counts.range.on_hand_qty</code>)</li>
+</ol>
+<p><strong>Owner:</strong> Store Operations (contact: Closing shift lead)</p>
+<p>The business itself probably didn&#x27;t change: the number moved because of the data.</p>
+<p><strong>Rows behind it</strong></p>
+<table class='rows'><tr><th>store_id</th><th>ingredient_id</th><th>on_hand_qty</th><th>unit</th></tr><tr><td>S3</td><td>I22</td><td>214.8</td><td>kg</td></tr></table>
+<p><strong>Suggested next step:</strong> Check the flagged rows with Store Operations, correct them at the source and re-run the day.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260325-ALL">
+      <td>Wed 25 Mar</td>
+      <td>ALL</td>
+      <td><span class="tier" style="background:#2a9d8f">explained</span></td>
+      <td>Data issue at every store, no effect on the dashboard<br><code>stock_counts.freshness</code>
+        <details><summary>Report</summary><div class="report"><h3>Data issue at every store, no effect on the dashboard</h3>
+<p><strong>every store · Wed 25 Mar 2026 · Explained</strong> (incident 20260325-ALL)</p>
+<p><strong>Most likely cause</strong></p>
+<ol>
+<li>stock_counts.csv landed at 06:40, 40 minutes after the 06:00 deadline. (check <code>stock_counts.freshness</code>)</li>
+</ol>
+<p><strong>Owner:</strong> Store Operations (contact: Closing shift lead)</p>
+<p><strong>Suggested next step:</strong> Nothing to fix today: the file was loaded. If it keeps happening, raise the deadline with Store Operations.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260323-S2">
+      <td>Mon 23 Mar</td>
+      <td>S2</td>
+      <td><span class="tier" style="background:#2a9d8f">explained</span></td>
+      <td>Revenue at Carlton (S2) jumped to $8,829 (usual $3,992)<br><code>pos_sales.unique.line_id</code>
+        <details><summary>Report</summary><div class="report"><h3>Revenue at Carlton (S2) jumped to $8,829 (usual $3,992)</h3>
+<p><strong>Carlton (S2) · Mon 23 Mar 2026 · Explained</strong> (incident 20260323-S2)</p>
+<p><strong>What moved</strong></p>
+<ul>
+<li>Average order value rose to $34.35 against a usual $16.15 (robust z +22.5).</li>
+<li>Food cost fell to 14.6% against a usual 30.8% (robust z -10.5).</li>
+<li>Revenue rose to $8,829 against a usual $3,992 (robust z +24.2).</li>
+<li>Waste fell to 0.4% against a usual 1.0% (robust z -4.0).</li>
+</ul>
+<p><strong>Most likely cause</strong></p>
+<ol>
+<li>396 of 792 rows repeat an existing line_id. (check <code>pos_sales.unique.line_id</code>)</li>
+</ol>
+<p><strong>Owner:</strong> Store Operations (contact: Store manager)</p>
+<p>The business itself probably didn&#x27;t change: the number moved because of the data.</p>
+<p><strong>Rows behind it</strong></p>
+<table class='rows'><tr><th>line_id</th><th>copies</th></tr><tr><td>S2-20260323-00000</td><td>2</td></tr><tr><td>S2-20260323-00001</td><td>2</td></tr><tr><td>S2-20260323-00002</td><td>2</td></tr></table>
+<p><strong>Suggested next step:</strong> Remove the duplicate load and re-run the day. The dashboard double-counts until then.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260320-S3">
+      <td>Fri 20 Mar</td>
+      <td>S3</td>
+      <td><span class="tier" style="background:#2a9d8f">explained</span></td>
+      <td>Waste at Richmond (S3) jumped to 40.7% (usual 1.1%)<br><code>waste_log.range.qty</code>
+        <details><summary>Report</summary><div class="report"><h3>Waste at Richmond (S3) jumped to 40.7% (usual 1.1%)</h3>
+<p><strong>Richmond (S3) · Fri 20 Mar 2026 · Explained</strong> (incident 20260320-S3)</p>
+<p><strong>What moved</strong></p>
+<ul>
+<li>Waste rose to 40.7% against a usual 1.1% (robust z +248.6).</li>
+</ul>
+<p><strong>Most likely cause</strong></p>
+<ol>
+<li>1 of 21 rows have qty out of range. For example qty = 160 (expected at most 1.253). (check <code>waste_log.range.qty</code>)</li>
+</ol>
+<p><strong>Owner:</strong> Store Operations (contact: Head chef)</p>
+<p>The business itself probably didn&#x27;t change: the number moved because of the data.</p>
+<p><strong>Rows behind it</strong></p>
+<table class='rows'><tr><th>waste_id</th><th>store_id</th><th>ingredient_id</th><th>qty</th><th>unit</th><th>reason</th></tr><tr><td>W-20260320-S3-I17</td><td>S3</td><td>I17</td><td>160</td><td>kg</td><td>expired</td></tr></table>
+<p><strong>Suggested next step:</strong> Check the flagged rows with Store Operations, correct them at the source and re-run the day.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260318-S4">
+      <td>Wed 18 Mar</td>
+      <td>S4</td>
+      <td><span class="tier" style="background:#2a9d8f">explained</span></td>
+      <td>Data issue at Docklands (S4), no effect on the dashboard<br><code>pos_sales.distribution.sale_hour</code>
+        <details><summary>Report</summary><div class="report"><h3>Data issue at Docklands (S4), no effect on the dashboard</h3>
+<p><strong>Docklands (S4) · Wed 18 Mar 2026 · Explained</strong> (incident 20260318-S4)</p>
+<p><strong>Most likely cause</strong></p>
+<ol>
+<li>S4&#x27;s sales by hour look unlike its usual day (distance 1.00). Busiest hour is 19:00 instead of 08:00. (check <code>pos_sales.distribution.sale_hour</code>)</li>
+</ol>
+<p><strong>Owner:</strong> Store Operations (contact: Store manager)</p>
+<p><strong>Suggested next step:</strong> Check the till&#x27;s clock and time zone setting with Store Operations.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260316-S1">
+      <td>Mon 16 Mar</td>
+      <td>S1</td>
+      <td><span class="tier" style="background:#2a9d8f">explained</span></td>
+      <td>Waste at Fitzroy (S1) dropped to 0.0% (usual 1.0%)<br><code>waste_log.schema</code>
+        <details><summary>Report</summary><div class="report"><h3>Waste at Fitzroy (S1) dropped to 0.0% (usual 1.0%)</h3>
+<p><strong>Fitzroy (S1) · Mon 16 Mar 2026 · Explained</strong> (incident 20260316-S1)</p>
+<p><strong>What moved</strong></p>
+<ul>
+<li>Waste fell to 0.0% against a usual 1.0% (robust z -6.7).</li>
+</ul>
+<p><strong>Most likely cause</strong></p>
+<ol>
+<li>waste_log.csv is missing column qty (found quantity instead). (check <code>waste_log.schema</code>)</li>
+</ol>
+<p><strong>Owner:</strong> Store Operations (contact: Head chef)</p>
+<p>The business itself probably didn&#x27;t change: the number moved because of the data.</p>
+<p><strong>Suggested next step:</strong> Ask Store Operations to re-send the file with the agreed columns, then re-run the day.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260316-S2">
+      <td>Mon 16 Mar</td>
+      <td>S2</td>
+      <td><span class="tier" style="background:#2a9d8f">explained</span></td>
+      <td>Waste at Carlton (S2) dropped to 0.0% (usual 1.0%)<br><code>waste_log.schema</code>
+        <details><summary>Report</summary><div class="report"><h3>Waste at Carlton (S2) dropped to 0.0% (usual 1.0%)</h3>
+<p><strong>Carlton (S2) · Mon 16 Mar 2026 · Explained</strong> (incident 20260316-S2)</p>
+<p><strong>What moved</strong></p>
+<ul>
+<li>Waste fell to 0.0% against a usual 1.0% (robust z -6.7).</li>
+</ul>
+<p><strong>Most likely cause</strong></p>
+<ol>
+<li>waste_log.csv is missing column qty (found quantity instead). (check <code>waste_log.schema</code>)</li>
+</ol>
+<p><strong>Owner:</strong> Store Operations (contact: Head chef)</p>
+<p>The business itself probably didn&#x27;t change: the number moved because of the data.</p>
+<p><strong>Suggested next step:</strong> Ask Store Operations to re-send the file with the agreed columns, then re-run the day.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260316-S3">
+      <td>Mon 16 Mar</td>
+      <td>S3</td>
+      <td><span class="tier" style="background:#2a9d8f">explained</span></td>
+      <td>Waste at Richmond (S3) dropped to 0.0% (usual 1.0%)<br><code>waste_log.schema</code>
+        <details><summary>Report</summary><div class="report"><h3>Waste at Richmond (S3) dropped to 0.0% (usual 1.0%)</h3>
+<p><strong>Richmond (S3) · Mon 16 Mar 2026 · Explained</strong> (incident 20260316-S3)</p>
+<p><strong>What moved</strong></p>
+<ul>
+<li>Waste fell to 0.0% against a usual 1.0% (robust z -6.7).</li>
+</ul>
+<p><strong>Most likely cause</strong></p>
+<ol>
+<li>waste_log.csv is missing column qty (found quantity instead). (check <code>waste_log.schema</code>)</li>
+</ol>
+<p><strong>Owner:</strong> Store Operations (contact: Head chef)</p>
+<p>The business itself probably didn&#x27;t change: the number moved because of the data.</p>
+<p><strong>Suggested next step:</strong> Ask Store Operations to re-send the file with the agreed columns, then re-run the day.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260316-S4">
+      <td>Mon 16 Mar</td>
+      <td>S4</td>
+      <td><span class="tier" style="background:#2a9d8f">explained</span></td>
+      <td>Waste at Docklands (S4) dropped to 0.0% (usual 1.1%)<br><code>waste_log.schema</code>
+        <details><summary>Report</summary><div class="report"><h3>Waste at Docklands (S4) dropped to 0.0% (usual 1.1%)</h3>
+<p><strong>Docklands (S4) · Mon 16 Mar 2026 · Explained</strong> (incident 20260316-S4)</p>
+<p><strong>What moved</strong></p>
+<ul>
+<li>Waste fell to 0.0% against a usual 1.1% (robust z -6.7).</li>
+</ul>
+<p><strong>Most likely cause</strong></p>
+<ol>
+<li>waste_log.csv is missing column qty (found quantity instead). (check <code>waste_log.schema</code>)</li>
+</ol>
+<p><strong>Owner:</strong> Store Operations (contact: Head chef)</p>
+<p>The business itself probably didn&#x27;t change: the number moved because of the data.</p>
+<p><strong>Suggested next step:</strong> Ask Store Operations to re-send the file with the agreed columns, then re-run the day.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260313-S3">
+      <td>Fri 13 Mar</td>
+      <td>S3</td>
+      <td><span class="tier" style="background:#2a9d8f">explained</span></td>
+      <td>Revenue at Richmond (S3) jumped to $11,815 (usual $6,732)<br><code>pos_sales.range.unit_price_cents</code>
+        <details><summary>Report</summary><div class="report"><h3>Revenue at Richmond (S3) jumped to $11,815 (usual $6,732)</h3>
+<p><strong>Richmond (S3) · Fri 13 Mar 2026 · Explained</strong> (incident 20260313-S3)</p>
+<p><strong>What moved</strong></p>
+<ul>
+<li>Average order value rose to $26.49 against a usual $16.34 (robust z +10.4).</li>
+<li>Food cost fell to 18.5% against a usual 30.2% (robust z -7.7).</li>
+<li>Revenue rose to $11,815 against a usual $6,732 (robust z +15.1).</li>
+</ul>
+<p><strong>Most likely cause</strong></p>
+<ol>
+<li>22 of 712 rows have unit_price_cents out of range. For example unit_price_cents = 2.16e+04 (expected 700 to 6480). (check <code>pos_sales.range.unit_price_cents</code>)</li>
+</ol>
+<p><strong>Owner:</strong> Store Operations (contact: Store manager)</p>
+<p>The business itself probably didn&#x27;t change: the number moved because of the data.</p>
+<p><strong>Rows behind it</strong></p>
+<table class='rows'><tr><th>store_id</th><th>line_id</th><th>order_id</th><th>sale_ts</th><th>product_id</th><th>qty</th><th>unit_price_cents</th></tr><tr><td>S3</td><td>S3-20260313-00019</td><td>S3-20260313-O0009</td><td>2026-03-13T07:13:18</td><td>P16</td><td>1</td><td>21600</td></tr><tr><td>S3</td><td>S3-20260313-00041</td><td>S3-20260313-O0022</td><td>2026-03-13T07:28:24</td><td>P16</td><td>1</td><td>21600</td></tr><tr><td>S3</td><td>S3-20260313-00045</td><td>S3-20260313-O0024</td><td>2026-03-13T07:30:57</td><td>P16</td><td>1</td><td>21600</td></tr></table>
+<p><strong>Suggested next step:</strong> Check the flagged rows with Store Operations, correct them at the source and re-run the day.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260311-S1">
+      <td>Wed 11 Mar</td>
+      <td>S1</td>
+      <td><span class="tier" style="background:#2a9d8f">explained</span></td>
+      <td>Food cost at Fitzroy (S1) jumped to 8,513.7% (usual 30.2%)<br><code>deliveries.accepted_values.unit</code>
+        <details><summary>Report</summary><div class="report"><h3>Food cost at Fitzroy (S1) jumped to 8,513.7% (usual 30.2%)</h3>
+<p><strong>Fitzroy (S1) · Wed 11 Mar 2026 · Explained</strong> (incident 20260311-S1)</p>
+<p><strong>What moved</strong></p>
+<ul>
+<li>Food cost rose to 8,513.7% against a usual 30.2% (robust z +5616.6).</li>
+</ul>
+<p><strong>Most likely cause</strong></p>
+<ol>
+<li>4 of 20 rows have unit outside kg, L, each (found g). (check <code>deliveries.accepted_values.unit</code>)</li>
+</ol>
+<p><strong>Owner:</strong> Purchasing (contact: Purchasing officer)</p>
+<p>The business itself probably didn&#x27;t change: the number moved because of the data.</p>
+<p><strong>Rows behind it</strong></p>
+<table class='rows'><tr><th>delivery_line_id</th><th>delivery_id</th><th>store_id</th><th>supplier_id</th><th>ingredient_id</th><th>qty</th><th>unit</th><th>unit_cost_cents</th></tr><tr><td>DL-20260311-S1-I15</td><td>DV-20260311-S1-SUP4</td><td>S1</td><td>SUP4</td><td>I15</td><td>1.21e+04</td><td>g</td><td>1032</td></tr><tr><td>DL-20260311-S1-I16</td><td>DV-20260311-S1-SUP4</td><td>S1</td><td>SUP4</td><td>I16</td><td>5300</td><td>g</td><td>1985</td></tr><tr><td>DL-20260311-S1-I17</td><td>DV-20260311-S1-SUP4</td><td>S1</td><td>SUP4</td><td>I17</td><td>5700</td><td>g</td><td>1912</td></tr></table>
+<p><strong>Suggested next step:</strong> Ask Purchasing to confirm the unit and correct the file. Numbers built on it are wrong.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260311-S2">
+      <td>Wed 11 Mar</td>
+      <td>S2</td>
+      <td><span class="tier" style="background:#2a9d8f">explained</span></td>
+      <td>Food cost at Carlton (S2) jumped to 5,583.6% (usual 30.2%)<br><code>deliveries.accepted_values.unit</code>
+        <details><summary>Report</summary><div class="report"><h3>Food cost at Carlton (S2) jumped to 5,583.6% (usual 30.2%)</h3>
+<p><strong>Carlton (S2) · Wed 11 Mar 2026 · Explained</strong> (incident 20260311-S2)</p>
+<p><strong>What moved</strong></p>
+<ul>
+<li>Food cost rose to 5,583.6% against a usual 30.2% (robust z +3681.3).</li>
+</ul>
+<p><strong>Most likely cause</strong></p>
+<ol>
+<li>4 of 20 rows have unit outside kg, L, each (found g). (check <code>deliveries.accepted_values.unit</code>)</li>
+</ol>
+<p><strong>Owner:</strong> Purchasing (contact: Purchasing officer)</p>
+<p>The business itself probably didn&#x27;t change: the number moved because of the data.</p>
+<p><strong>Rows behind it</strong></p>
+<table class='rows'><tr><th>delivery_line_id</th><th>delivery_id</th><th>store_id</th><th>supplier_id</th><th>ingredient_id</th><th>qty</th><th>unit</th><th>unit_cost_cents</th></tr><tr><td>DL-20260311-S2-I15</td><td>DV-20260311-S2-SUP4</td><td>S2</td><td>SUP4</td><td>I15</td><td>8700</td><td>g</td><td>1024</td></tr><tr><td>DL-20260311-S2-I16</td><td>DV-20260311-S2-SUP4</td><td>S2</td><td>SUP4</td><td>I16</td><td>3600</td><td>g</td><td>2053</td></tr><tr><td>DL-20260311-S2-I17</td><td>DV-20260311-S2-SUP4</td><td>S2</td><td>SUP4</td><td>I17</td><td>3100</td><td>g</td><td>1924</td></tr></table>
+<p><strong>Suggested next step:</strong> Ask Purchasing to confirm the unit and correct the file. Numbers built on it are wrong.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260311-S3">
+      <td>Wed 11 Mar</td>
+      <td>S3</td>
+      <td><span class="tier" style="background:#2a9d8f">explained</span></td>
+      <td>Food cost at Richmond (S3) jumped to 7,317.3% (usual 30.3%)<br><code>deliveries.accepted_values.unit</code>
+        <details><summary>Report</summary><div class="report"><h3>Food cost at Richmond (S3) jumped to 7,317.3% (usual 30.3%)</h3>
+<p><strong>Richmond (S3) · Wed 11 Mar 2026 · Explained</strong> (incident 20260311-S3)</p>
+<p><strong>What moved</strong></p>
+<ul>
+<li>Food cost rose to 7,317.3% against a usual 30.3% (robust z +4810.8).</li>
+</ul>
+<p><strong>Most likely cause</strong></p>
+<ol>
+<li>4 of 20 rows have unit outside kg, L, each (found g). (check <code>deliveries.accepted_values.unit</code>)</li>
+</ol>
+<p><strong>Owner:</strong> Purchasing (contact: Purchasing officer)</p>
+<p>The business itself probably didn&#x27;t change: the number moved because of the data.</p>
+<p><strong>Rows behind it</strong></p>
+<table class='rows'><tr><th>delivery_line_id</th><th>delivery_id</th><th>store_id</th><th>supplier_id</th><th>ingredient_id</th><th>qty</th><th>unit</th><th>unit_cost_cents</th></tr><tr><td>DL-20260311-S3-I15</td><td>DV-20260311-S3-SUP4</td><td>S3</td><td>SUP4</td><td>I15</td><td>1.44e+04</td><td>g</td><td>1036</td></tr><tr><td>DL-20260311-S3-I16</td><td>DV-20260311-S3-SUP4</td><td>S3</td><td>SUP4</td><td>I16</td><td>6200</td><td>g</td><td>1959</td></tr><tr><td>DL-20260311-S3-I17</td><td>DV-20260311-S3-SUP4</td><td>S3</td><td>SUP4</td><td>I17</td><td>4900</td><td>g</td><td>1939</td></tr></table>
+<p><strong>Suggested next step:</strong> Ask Purchasing to confirm the unit and correct the file. Numbers built on it are wrong.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260311-S4">
+      <td>Wed 11 Mar</td>
+      <td>S4</td>
+      <td><span class="tier" style="background:#2a9d8f">explained</span></td>
+      <td>Food cost at Docklands (S4) jumped to 8,388.1% (usual 29.8%)<br><code>deliveries.accepted_values.unit</code>
+        <details><summary>Report</summary><div class="report"><h3>Food cost at Docklands (S4) jumped to 8,388.1% (usual 29.8%)</h3>
+<p><strong>Docklands (S4) · Wed 11 Mar 2026 · Explained</strong> (incident 20260311-S4)</p>
+<p><strong>What moved</strong></p>
+<ul>
+<li>Food cost rose to 8,388.1% against a usual 29.8% (robust z +5609.1).</li>
+</ul>
+<p><strong>Most likely cause</strong></p>
+<ol>
+<li>4 of 20 rows have unit outside kg, L, each (found g). (check <code>deliveries.accepted_values.unit</code>)</li>
+</ol>
+<p><strong>Owner:</strong> Purchasing (contact: Purchasing officer)</p>
+<p>The business itself probably didn&#x27;t change: the number moved because of the data.</p>
+<p><strong>Rows behind it</strong></p>
+<table class='rows'><tr><th>delivery_line_id</th><th>delivery_id</th><th>store_id</th><th>supplier_id</th><th>ingredient_id</th><th>qty</th><th>unit</th><th>unit_cost_cents</th></tr><tr><td>DL-20260311-S4-I15</td><td>DV-20260311-S4-SUP4</td><td>S4</td><td>SUP4</td><td>I15</td><td>1.13e+04</td><td>g</td><td>995</td></tr><tr><td>DL-20260311-S4-I16</td><td>DV-20260311-S4-SUP4</td><td>S4</td><td>SUP4</td><td>I16</td><td>5100</td><td>g</td><td>2002</td></tr><tr><td>DL-20260311-S4-I17</td><td>DV-20260311-S4-SUP4</td><td>S4</td><td>SUP4</td><td>I17</td><td>3800</td><td>g</td><td>1911</td></tr></table>
+<p><strong>Suggested next step:</strong> Ask Purchasing to confirm the unit and correct the file. Numbers built on it are wrong.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260309-S2">
+      <td>Mon 09 Mar</td>
+      <td>S2</td>
+      <td><span class="tier" style="background:#7b6cd9">review</span></td>
+      <td>Orders at Carlton (S2) dropped to 136 (usual 264)
+        <details><summary>Report</summary><div class="report"><h3>Orders at Carlton (S2) dropped to 136 (usual 264)</h3>
+<p><strong>Carlton (S2) · Mon 09 Mar 2026 · Needs review</strong> (incident 20260309-S2)</p>
+<p><strong>What moved</strong></p>
+<ul>
+<li>Orders fell to 136 against a usual 264 (robust z -9.7).</li>
+<li>Revenue fell to $2,178 against a usual $4,323 (robust z -5.4).</li>
+</ul>
+<p><strong>Most likely cause</strong></p>
+<p>Every check on the data behind these numbers passed. The change may be real.</p>
+<p>Also flagged, but not an explanation:</p>
+<ul>
+<li>S2 sent 210 sales lines; a usual Monday has about 405 (robust z -9.6). (check <code>pos_sales.volume</code>)</li>
+</ul>
+<p><strong>Suggested next step:</strong> Ask the store whether something changed (a closure, a promotion, broken equipment) before acting on the number.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260307-S2">
+      <td>Sat 07 Mar</td>
+      <td>S2</td>
+      <td><span class="tier" style="background:#2a9d8f">explained</span></td>
+      <td>Data issue at Carlton (S2), no effect on the dashboard<br><code>pos_sales.referential.product_id</code>
+        <details><summary>Report</summary><div class="report"><h3>Data issue at Carlton (S2), no effect on the dashboard</h3>
+<p><strong>Carlton (S2) · Sat 07 Mar 2026 · Explained</strong> (incident 20260307-S2)</p>
+<p><strong>Most likely cause</strong></p>
+<ol>
+<li>50 of 574 rows have product_id values that aren&#x27;t in products (for example P90, P91, P92). (check <code>pos_sales.referential.product_id</code>)</li>
+</ol>
+<p><strong>Owner:</strong> Store Operations (contact: Store manager)</p>
+<p><strong>Rows behind it</strong></p>
+<table class='rows'><tr><th>store_id</th><th>line_id</th><th>order_id</th><th>sale_ts</th><th>product_id</th><th>qty</th><th>unit_price_cents</th></tr><tr><td>S2</td><td>S2-20260307-00007</td><td>S2-20260307-O0005</td><td>2026-03-07T07:09:16</td><td>P90</td><td>1</td><td>540</td></tr><tr><td>S2</td><td>S2-20260307-00012</td><td>S2-20260307-O0008</td><td>2026-03-07T07:19:51</td><td>P90</td><td>2</td><td>570</td></tr><tr><td>S2</td><td>S2-20260307-00028</td><td>S2-20260307-O0017</td><td>2026-03-07T07:36:55</td><td>P91</td><td>1</td><td>1650</td></tr></table>
+<p><strong>Suggested next step:</strong> Add the missing codes to the master list, or fix them on the till, so these sales count towards stock usage.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260305-S3">
+      <td>Thu 05 Mar</td>
+      <td>S3</td>
+      <td><span class="tier" style="background:#2a9d8f">explained</span></td>
+      <td>Revenue at Richmond (S3) dropped to $0 (usual $6,464)<br><code>pos_sales.freshness</code>
+        <details><summary>Report</summary><div class="report"><h3>Revenue at Richmond (S3) dropped to $0 (usual $6,464)</h3>
+<p><strong>Richmond (S3) · Thu 05 Mar 2026 · Explained</strong> (incident 20260305-S3)</p>
+<p><strong>What moved</strong></p>
+<ul>
+<li>Orders fell to 0 against a usual 388 (robust z -20.0).</li>
+<li>Revenue fell to $0 against a usual $6,464 (robust z -20.0).</li>
+</ul>
+<p><strong>Most likely cause</strong></p>
+<ol>
+<li>pos_sales_S3.csv had not arrived by the 10:00 run. (check <code>pos_sales.freshness</code>)</li>
+</ol>
+<p><strong>Owner:</strong> Store Operations (contact: Store manager)</p>
+<p>The business itself probably didn&#x27;t change: the number moved because of the data.</p>
+<p><strong>Suggested next step:</strong> Chase Store Operations for the missing file. Until it arrives, treat this day&#x27;s numbers for the store as incomplete.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260304-S3">
+      <td>Wed 04 Mar</td>
+      <td>S3</td>
+      <td><span class="tier" style="background:#2a9d8f">explained</span></td>
+      <td>Revenue at Richmond (S3) dropped to $0 (usual $6,062)<br><code>pos_sales.freshness</code>
+        <details><summary>Report</summary><div class="report"><h3>Revenue at Richmond (S3) dropped to $0 (usual $6,062)</h3>
+<p><strong>Richmond (S3) · Wed 04 Mar 2026 · Explained</strong> (incident 20260304-S3)</p>
+<p><strong>What moved</strong></p>
+<ul>
+<li>Orders fell to 0 against a usual 365 (robust z -20.0).</li>
+<li>Revenue fell to $0 against a usual $6,062 (robust z -20.0).</li>
+</ul>
+<p><strong>Most likely cause</strong></p>
+<ol>
+<li>pos_sales_S3.csv had not arrived by the 10:00 run. (check <code>pos_sales.freshness</code>)</li>
+</ol>
+<p><strong>Owner:</strong> Store Operations (contact: Store manager)</p>
+<p>The business itself probably didn&#x27;t change: the number moved because of the data.</p>
+<p><strong>Suggested next step:</strong> Chase Store Operations for the missing file. Until it arrives, treat this day&#x27;s numbers for the store as incomplete.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260303-S1">
+      <td>Tue 03 Mar</td>
+      <td>S1</td>
+      <td><span class="tier" style="background:#2a9d8f">explained</span></td>
+      <td>Food cost at Fitzroy (S1) jumped to 81.6% (usual 30.1%)<br><code>stock_counts.balance</code>
+        <details><summary>Report</summary><div class="report"><h3>Food cost at Fitzroy (S1) jumped to 81.6% (usual 30.1%)</h3>
+<p><strong>Fitzroy (S1) · Tue 03 Mar 2026 · Explained</strong> (incident 20260303-S1)</p>
+<p><strong>What moved</strong></p>
+<ul>
+<li>Food cost rose to 81.6% against a usual 30.1% (robust z +34.3).</li>
+</ul>
+<p><strong>Most likely cause</strong></p>
+<ol>
+<li>1 ingredient at S1 doesn&#x27;t add up: counted stock differs from yesterday&#x27;s count plus deliveries, minus sales usage and waste. Worst is full cream milk: counted 105.06 L, expected about 1075.79 (19.6 days of usage out). (check <code>stock_counts.balance</code>)</li>
+</ol>
+<p><strong>Owner:</strong> Store Operations (contact: Closing shift lead)</p>
+<p>The business itself probably didn&#x27;t change: the number moved because of the data.</p>
+<p><strong>Rows behind it</strong></p>
+<table class='rows'><tr><th>ingredient_id</th><th>ingredient_name</th><th>unit</th><th>counted</th><th>expected</th><th>gap_days</th></tr><tr><td>I01</td><td>Full cream milk</td><td>L</td><td>105.1</td><td>1076</td><td>19.58</td></tr></table>
+<p><strong>Suggested next step:</strong> Recount the flagged items, and check yesterday&#x27;s count, before trusting today&#x27;s food cost.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260302-S1">
+      <td>Mon 02 Mar</td>
+      <td>S1</td>
+      <td><span class="tier" style="background:#2a9d8f">explained</span></td>
+      <td>Food cost at Fitzroy (S1) dropped to -32.8% (usual 29.6%)<br><code>stock_counts.range.on_hand_qty</code>
+        <details><summary>Report</summary><div class="report"><h3>Food cost at Fitzroy (S1) dropped to -32.8% (usual 29.6%)</h3>
+<p><strong>Fitzroy (S1) · Mon 02 Mar 2026 · Explained</strong> (incident 20260302-S1)</p>
+<p><strong>What moved</strong></p>
+<ul>
+<li>Food cost fell to -32.8% against a usual 29.6% (robust z -42.2).</li>
+</ul>
+<p><strong>Most likely cause</strong></p>
+<ol>
+<li>1 of 25 rows have on_hand_qty out of range. For example on_hand_qty = 1079 (expected at most 408.3). (check <code>stock_counts.range.on_hand_qty</code>)</li>
+</ol>
+<p><strong>Owner:</strong> Store Operations (contact: Closing shift lead)</p>
+<p>The business itself probably didn&#x27;t change: the number moved because of the data.</p>
+<p><strong>Rows behind it</strong></p>
+<table class='rows'><tr><th>store_id</th><th>ingredient_id</th><th>on_hand_qty</th><th>unit</th></tr><tr><td>S1</td><td>I01</td><td>1079</td><td>L</td></tr></table>
+<p><strong>Suggested next step:</strong> Check the flagged rows with Store Operations, correct them at the source and re-run the day.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260227-S4">
+      <td>Fri 27 Feb</td>
+      <td>S4</td>
+      <td><span class="tier" style="background:#2a9d8f">explained</span></td>
+      <td>Revenue at Docklands (S4) jumped to $9,442 (usual $4,387)<br><code>pos_sales.unique.line_id</code>
+        <details><summary>Report</summary><div class="report"><h3>Revenue at Docklands (S4) jumped to $9,442 (usual $4,387)</h3>
+<p><strong>Docklands (S4) · Fri 27 Feb 2026 · Explained</strong> (incident 20260227-S4)</p>
+<p><strong>What moved</strong></p>
+<ul>
+<li>Average order value rose to $32.67 against a usual $16.07 (robust z +20.6).</li>
+<li>Food cost fell to 14.9% against a usual 30.0% (robust z -10.0).</li>
+<li>Revenue rose to $9,442 against a usual $4,387 (robust z +23.1).</li>
+</ul>
+<p><strong>Most likely cause</strong></p>
+<ol>
+<li>450 of 900 rows repeat an existing line_id. (check <code>pos_sales.unique.line_id</code>)</li>
+</ol>
+<p><strong>Owner:</strong> Store Operations (contact: Store manager)</p>
+<p>The business itself probably didn&#x27;t change: the number moved because of the data.</p>
+<p><strong>Rows behind it</strong></p>
+<table class='rows'><tr><th>line_id</th><th>copies</th></tr><tr><td>S4-20260227-00000</td><td>2</td></tr><tr><td>S4-20260227-00001</td><td>2</td></tr><tr><td>S4-20260227-00002</td><td>2</td></tr></table>
+<p><strong>Suggested next step:</strong> Remove the duplicate load and re-run the day. The dashboard double-counts until then.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260226-S1">
+      <td>Thu 26 Feb</td>
+      <td>S1</td>
+      <td><span class="tier" style="background:#7b6cd9">review</span></td>
+      <td>Orders at Fitzroy (S1) dropped to 228 (usual 338)
+        <details><summary>Report</summary><div class="report"><h3>Orders at Fitzroy (S1) dropped to 228 (usual 338)</h3>
+<p><strong>Fitzroy (S1) · Thu 26 Feb 2026 · Needs review</strong> (incident 20260226-S1)</p>
+<p><strong>What moved</strong></p>
+<ul>
+<li>Orders fell to 228 against a usual 338 (robust z -6.5).</li>
+<li>Revenue fell to $3,987 against a usual $5,567 (robust z -5.7).</li>
+</ul>
+<p><strong>Most likely cause</strong></p>
+<p>Every check on the data behind these numbers passed. The change may be real.</p>
+<p>Also flagged, but not an explanation:</p>
+<ul>
+<li>S1 sent 287 sales lines; a usual Thursday has about 534 (robust z -9.3). (check <code>pos_sales.volume</code>)</li>
+</ul>
+<p><strong>Suggested next step:</strong> Ask the store whether something changed (a closure, a promotion, broken equipment) before acting on the number.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260225-ALL">
+      <td>Wed 25 Feb</td>
+      <td>ALL</td>
+      <td><span class="tier" style="background:#2a9d8f">explained</span></td>
+      <td>Data issue at every store, no effect on the dashboard<br><code>deliveries.freshness</code>
+        <details><summary>Report</summary><div class="report"><h3>Data issue at every store, no effect on the dashboard</h3>
+<p><strong>every store · Wed 25 Feb 2026 · Explained</strong> (incident 20260225-ALL)</p>
+<p><strong>Most likely cause</strong></p>
+<ol>
+<li>deliveries.csv landed at 08:40, 160 minutes after the 06:00 deadline. (check <code>deliveries.freshness</code>)</li>
+</ol>
+<p><strong>Owner:</strong> Purchasing (contact: Purchasing officer)</p>
+<p><strong>Suggested next step:</strong> Nothing to fix today: the file was loaded. If it keeps happening, raise the deadline with Purchasing.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260224-S2">
+      <td>Tue 24 Feb</td>
+      <td>S2</td>
+      <td><span class="tier" style="background:#2a9d8f">explained</span></td>
+      <td>Waste at Carlton (S2) jumped to 74.3% (usual 1.0%)<br><code>waste_log.range.qty</code>
+        <details><summary>Report</summary><div class="report"><h3>Waste at Carlton (S2) jumped to 74.3% (usual 1.0%)</h3>
+<p><strong>Carlton (S2) · Tue 24 Feb 2026 · Explained</strong> (incident 20260224-S2)</p>
+<p><strong>What moved</strong></p>
+<ul>
+<li>Waste rose to 74.3% against a usual 1.0% (robust z +471.9).</li>
+</ul>
+<p><strong>Most likely cause</strong></p>
+<ol>
+<li>1 of 19 rows have qty out of range. For example qty = 320 (expected at most 3.247). (check <code>waste_log.range.qty</code>)</li>
+</ol>
+<p><strong>Owner:</strong> Store Operations (contact: Head chef)</p>
+<p>The business itself probably didn&#x27;t change: the number moved because of the data.</p>
+<p><strong>Rows behind it</strong></p>
+<table class='rows'><tr><th>waste_id</th><th>store_id</th><th>ingredient_id</th><th>qty</th><th>unit</th><th>reason</th></tr><tr><td>W-20260224-S2-I15</td><td>S2</td><td>I15</td><td>320</td><td>kg</td><td>expired</td></tr></table>
+<p><strong>Suggested next step:</strong> Check the flagged rows with Store Operations, correct them at the source and re-run the day.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260222-S3">
+      <td>Sun 22 Feb</td>
+      <td>S3</td>
+      <td><span class="tier" style="background:#7b6cd9">review</span></td>
+      <td>Revenue at Richmond (S3) jumped to $10,267 (usual $7,644)
+        <details><summary>Report</summary><div class="report"><h3>Revenue at Richmond (S3) jumped to $10,267 (usual $7,644)</h3>
+<p><strong>Richmond (S3) · Sun 22 Feb 2026 · Needs review</strong> (incident 20260222-S3)</p>
+<p><strong>What moved</strong></p>
+<ul>
+<li>Orders rose to 624 against a usual 476 (robust z +6.2).</li>
+<li>Revenue rose to $10,267 against a usual $7,644 (robust z +6.6).</li>
+</ul>
+<p><strong>Most likely cause</strong></p>
+<p>Every check on the data behind these numbers passed. The change may be real.</p>
+<p>Also flagged, but not an explanation:</p>
+<ul>
+<li>S3 sent 972 sales lines; a usual Sunday has about 760 (robust z +5.6). (check <code>pos_sales.volume</code>)</li>
+</ul>
+<p><strong>Suggested next step:</strong> Ask the store whether something changed (a closure, a promotion, broken equipment) before acting on the number.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260221-S3">
+      <td>Sat 21 Feb</td>
+      <td>S3</td>
+      <td><span class="tier" style="background:#7b6cd9">review</span></td>
+      <td>Orders at Richmond (S3) jumped to 695 (usual 496)
+        <details><summary>Report</summary><div class="report"><h3>Orders at Richmond (S3) jumped to 695 (usual 496)</h3>
+<p><strong>Richmond (S3) · Sat 21 Feb 2026 · Needs review</strong> (incident 20260221-S3)</p>
+<p><strong>What moved</strong></p>
+<ul>
+<li>Orders rose to 695 against a usual 496 (robust z +8.0).</li>
+<li>Revenue rose to $10,807 against a usual $8,073 (robust z +6.8).</li>
+</ul>
+<p><strong>Most likely cause</strong></p>
+<p>Every check on the data behind these numbers passed. The change may be real.</p>
+<p>Also flagged, but not an explanation:</p>
+<ul>
+<li>S3 sent 1074 sales lines; a usual Saturday has about 788 (robust z +7.2). (check <code>pos_sales.volume</code>)</li>
+</ul>
+<p><strong>Suggested next step:</strong> Ask the store whether something changed (a closure, a promotion, broken equipment) before acting on the number.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260220-S1">
+      <td>Fri 20 Feb</td>
+      <td>S1</td>
+      <td><span class="tier" style="background:#2a9d8f">explained</span></td>
+      <td>Revenue at Fitzroy (S1) dropped to $0 (usual $5,898)<br><code>pos_sales.schema</code>
+        <details><summary>Report</summary><div class="report"><h3>Revenue at Fitzroy (S1) dropped to $0 (usual $5,898)</h3>
+<p><strong>Fitzroy (S1) · Fri 20 Feb 2026 · Explained</strong> (incident 20260220-S1)</p>
+<p><strong>What moved</strong></p>
+<ul>
+<li>Orders fell to 0 against a usual 361 (robust z -20.0).</li>
+<li>Revenue fell to $0 against a usual $5,898 (robust z -20.0).</li>
+</ul>
+<p><strong>Most likely cause</strong></p>
+<ol>
+<li>pos_sales_S1.csv is missing column qty (found quantity instead). (check <code>pos_sales.schema</code>)</li>
+</ol>
+<p><strong>Owner:</strong> Store Operations (contact: Store manager)</p>
+<p>The business itself probably didn&#x27;t change: the number moved because of the data.</p>
+<p><strong>Suggested next step:</strong> Ask Store Operations to re-send the file with the agreed columns, then re-run the day.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260220-S3">
+      <td>Fri 20 Feb</td>
+      <td>S3</td>
+      <td><span class="tier" style="background:#7b6cd9">review</span></td>
+      <td>Orders at Richmond (S3) jumped to 594 (usual 418)
+        <details><summary>Report</summary><div class="report"><h3>Orders at Richmond (S3) jumped to 594 (usual 418)</h3>
+<p><strong>Richmond (S3) · Fri 20 Feb 2026 · Needs review</strong> (incident 20260220-S3)</p>
+<p><strong>What moved</strong></p>
+<ul>
+<li>Orders rose to 594 against a usual 418 (robust z +8.5).</li>
+<li>Revenue rose to $9,274 against a usual $6,743 (robust z +7.5).</li>
+</ul>
+<p><strong>Most likely cause</strong></p>
+<p>Every check on the data behind these numbers passed. The change may be real.</p>
+<p>Also flagged, but not an explanation:</p>
+<ul>
+<li>S3 sent 919 sales lines; a usual Friday has about 651 (robust z +8.2). (check <code>pos_sales.volume</code>)</li>
+</ul>
+<p><strong>Suggested next step:</strong> Ask the store whether something changed (a closure, a promotion, broken equipment) before acting on the number.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260219-S3">
+      <td>Thu 19 Feb</td>
+      <td>S3</td>
+      <td><span class="tier" style="background:#7b6cd9">review</span></td>
+      <td>Orders at Richmond (S3) jumped to 556 (usual 378)
+        <details><summary>Report</summary><div class="report"><h3>Orders at Richmond (S3) jumped to 556 (usual 378)</h3>
+<p><strong>Richmond (S3) · Thu 19 Feb 2026 · Needs review</strong> (incident 20260219-S3)</p>
+<p><strong>What moved</strong></p>
+<ul>
+<li>Orders rose to 556 against a usual 378 (robust z +9.4).</li>
+<li>Revenue rose to $8,848 against a usual $6,227 (robust z +7.8).</li>
+</ul>
+<p><strong>Most likely cause</strong></p>
+<p>Every check on the data behind these numbers passed. The change may be real.</p>
+<p>Also flagged, but not an explanation:</p>
+<ul>
+<li>S3 sent 867 sales lines; a usual Thursday has about 606 (robust z +8.6). (check <code>pos_sales.volume</code>)</li>
+</ul>
+<p><strong>Suggested next step:</strong> Ask the store whether something changed (a closure, a promotion, broken equipment) before acting on the number.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260218-S3">
+      <td>Wed 18 Feb</td>
+      <td>S3</td>
+      <td><span class="tier" style="background:#7b6cd9">review</span></td>
+      <td>Revenue at Richmond (S3) jumped to $8,204 (usual $6,063)
+        <details><summary>Report</summary><div class="report"><h3>Revenue at Richmond (S3) jumped to $8,204 (usual $6,063)</h3>
+<p><strong>Richmond (S3) · Wed 18 Feb 2026 · Needs review</strong> (incident 20260218-S3)</p>
+<p><strong>What moved</strong></p>
+<ul>
+<li>Orders rose to 497 against a usual 368 (robust z +7.0).</li>
+<li>Revenue rose to $8,204 against a usual $6,063 (robust z +7.1).</li>
+</ul>
+<p><strong>Most likely cause</strong></p>
+<p>Every check on the data behind these numbers passed. The change may be real.</p>
+<p>Also flagged, but not an explanation:</p>
+<ul>
+<li>S3 sent 790 sales lines; a usual Wednesday has about 576 (robust z +7.0). (check <code>pos_sales.volume</code>)</li>
+</ul>
+<p><strong>Suggested next step:</strong> Ask the store whether something changed (a closure, a promotion, broken equipment) before acting on the number.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260218-S4">
+      <td>Wed 18 Feb</td>
+      <td>S4</td>
+      <td><span class="tier" style="background:#2a9d8f">explained</span></td>
+      <td>Average order value at Docklands (S4) jumped to $25.59 (usual $16.29)<br><code>pos_sales.range.unit_price_cents</code>
+        <details><summary>Report</summary><div class="report"><h3>Average order value at Docklands (S4) jumped to $25.59 (usual $16.29)</h3>
+<p><strong>Docklands (S4) · Wed 18 Feb 2026 · Explained</strong> (incident 20260218-S4)</p>
+<p><strong>What moved</strong></p>
+<ul>
+<li>Average order value rose to $25.59 against a usual $16.29 (robust z +11.4).</li>
+<li>Food cost fell to 19.3% against a usual 29.9% (robust z -7.1).</li>
+<li>Revenue rose to $6,143 against a usual $3,948 (robust z +9.4).</li>
+</ul>
+<p><strong>Most likely cause</strong></p>
+<ol>
+<li>46 of 387 rows have unit_price_cents out of range. For example unit_price_cents = 5200 (expected 173.3 to 1560). (check <code>pos_sales.range.unit_price_cents</code>)</li>
+</ol>
+<p><strong>Owner:</strong> Store Operations (contact: Store manager)</p>
+<p>The business itself probably didn&#x27;t change: the number moved because of the data.</p>
+<p><strong>Rows behind it</strong></p>
+<table class='rows'><tr><th>store_id</th><th>line_id</th><th>order_id</th><th>sale_ts</th><th>product_id</th><th>qty</th><th>unit_price_cents</th></tr><tr><td>S4</td><td>S4-20260218-00010</td><td>S4-20260218-O0006</td><td>2026-02-18T07:25:17</td><td>P01</td><td>1</td><td>5200</td></tr><tr><td>S4</td><td>S4-20260218-00014</td><td>S4-20260218-O0009</td><td>2026-02-18T07:43:57</td><td>P01</td><td>1</td><td>5200</td></tr><tr><td>S4</td><td>S4-20260218-00019</td><td>S4-20260218-O0012</td><td>2026-02-18T07:54:17</td><td>P01</td><td>1</td><td>5200</td></tr></table>
+<p><strong>Suggested next step:</strong> Check the flagged rows with Store Operations, correct them at the source and re-run the day.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260217-S3">
+      <td>Tue 17 Feb</td>
+      <td>S3</td>
+      <td><span class="tier" style="background:#7b6cd9">review</span></td>
+      <td>Orders at Richmond (S3) jumped to 500 (usual 352)
+        <details><summary>Report</summary><div class="report"><h3>Orders at Richmond (S3) jumped to 500 (usual 352)</h3>
+<p><strong>Richmond (S3) · Tue 17 Feb 2026 · Needs review</strong> (incident 20260217-S3)</p>
+<p><strong>What moved</strong></p>
+<ul>
+<li>Orders rose to 500 against a usual 352 (robust z +8.3).</li>
+<li>Revenue rose to $7,265 against a usual $5,947 (robust z +4.1).</li>
+</ul>
+<p><strong>Most likely cause</strong></p>
+<p>Every check on the data behind these numbers passed. The change may be real.</p>
+<p>Also flagged, but not an explanation:</p>
+<ul>
+<li>S3 sent 758 sales lines; a usual Tuesday has about 564 (robust z +5.1). (check <code>pos_sales.volume</code>)</li>
+</ul>
+<p><strong>Suggested next step:</strong> Ask the store whether something changed (a closure, a promotion, broken equipment) before acting on the number.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260216-S3">
+      <td>Mon 16 Feb</td>
+      <td>S3</td>
+      <td><span class="tier" style="background:#7b6cd9">review</span></td>
+      <td>Revenue at Richmond (S3) jumped to $7,267 (usual $5,525)
+        <details><summary>Report</summary><div class="report"><h3>Revenue at Richmond (S3) jumped to $7,267 (usual $5,525)</h3>
+<p><strong>Richmond (S3) · Mon 16 Feb 2026 · Needs review</strong> (incident 20260216-S3)</p>
+<p><strong>What moved</strong></p>
+<ul>
+<li>Orders rose to 441 against a usual 353 (robust z +5.0).</li>
+<li>Revenue rose to $7,267 against a usual $5,525 (robust z +6.0).</li>
+</ul>
+<p><strong>Most likely cause</strong></p>
+<p>Every check on the data behind these numbers passed. The change may be real.</p>
+<p>Also flagged, but not an explanation:</p>
+<ul>
+<li>S3 sent 685 sales lines; a usual Monday has about 548 (robust z +3.0). (check <code>pos_sales.volume</code>)</li>
+</ul>
+<p><strong>Suggested next step:</strong> Ask the store whether something changed (a closure, a promotion, broken equipment) before acting on the number.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260215-S1">
+      <td>Sun 15 Feb</td>
+      <td>S1</td>
+      <td><span class="tier" style="background:#2a9d8f">explained</span></td>
+      <td>Data issue at Fitzroy (S1), no effect on the dashboard<br><code>pos_sales.not_null.product_id</code>
+        <details><summary>Report</summary><div class="report"><h3>Data issue at Fitzroy (S1), no effect on the dashboard</h3>
+<p><strong>Fitzroy (S1) · Sun 15 Feb 2026 · Explained</strong> (incident 20260215-S1)</p>
+<p><strong>Most likely cause</strong></p>
+<ol>
+<li>49 of 676 rows have no product_id. (check <code>pos_sales.not_null.product_id</code>)</li>
+</ol>
+<p><strong>Owner:</strong> Store Operations (contact: Store manager)</p>
+<p><strong>Rows behind it</strong></p>
+<table class='rows'><tr><th>store_id</th><th>line_id</th><th>order_id</th><th>sale_ts</th><th>product_id</th><th>qty</th><th>unit_price_cents</th></tr><tr><td>S1</td><td>S1-20260215-00003</td><td>S1-20260215-O0001</td><td>2026-02-15T07:06:49</td><td>(blank)</td><td>1</td><td>550</td></tr><tr><td>S1</td><td>S1-20260215-00007</td><td>S1-20260215-O0004</td><td>2026-02-15T07:16:19</td><td>(blank)</td><td>1</td><td>900</td></tr><tr><td>S1</td><td>S1-20260215-00010</td><td>S1-20260215-O0006</td><td>2026-02-15T07:17:08</td><td>(blank)</td><td>1</td><td>620</td></tr></table>
+<p><strong>Suggested next step:</strong> Find out why the till sent blank codes, and fix the rows at the source.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260213-S2">
+      <td>Fri 13 Feb</td>
+      <td>S2</td>
+      <td><span class="tier" style="background:#2a9d8f">explained</span></td>
+      <td>Revenue at Carlton (S2) dropped to $0 (usual $4,953)<br><code>pos_sales.freshness</code>
+        <details><summary>Report</summary><div class="report"><h3>Revenue at Carlton (S2) dropped to $0 (usual $4,953)</h3>
+<p><strong>Carlton (S2) · Fri 13 Feb 2026 · Explained</strong> (incident 20260213-S2)</p>
+<p><strong>What moved</strong></p>
+<ul>
+<li>Orders fell to 0 against a usual 316 (robust z -16.4).</li>
+<li>Revenue fell to $0 against a usual $4,953 (robust z -20.0).</li>
+</ul>
+<p><strong>Most likely cause</strong></p>
+<ol>
+<li>pos_sales_S2.csv had not arrived by the 10:00 run. (check <code>pos_sales.freshness</code>)</li>
+</ol>
+<p><strong>Owner:</strong> Store Operations (contact: Store manager)</p>
+<p>The business itself probably didn&#x27;t change: the number moved because of the data.</p>
+<p><strong>Suggested next step:</strong> Chase Store Operations for the missing file. Until it arrives, treat this day&#x27;s numbers for the store as incomplete.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260212-S4">
+      <td>Thu 12 Feb</td>
+      <td>S4</td>
+      <td><span class="tier" style="background:#2a9d8f">explained</span></td>
+      <td>Food cost at Docklands (S4) jumped to 157.1% (usual 30.0%)<br><code>stock_counts.balance</code>
+        <details><summary>Report</summary><div class="report"><h3>Food cost at Docklands (S4) jumped to 157.1% (usual 30.0%)</h3>
+<p><strong>Docklands (S4) · Thu 12 Feb 2026 · Explained</strong> (incident 20260212-S4)</p>
+<p><strong>What moved</strong></p>
+<ul>
+<li>Food cost rose to 157.1% against a usual 30.0% (robust z +84.9).</li>
+</ul>
+<p><strong>Most likely cause</strong></p>
+<ol>
+<li>1 ingredient at S4 doesn&#x27;t add up: counted stock differs from yesterday&#x27;s count plus deliveries, minus sales usage and waste. Worst is coffee beans: counted 18.52 kg, expected about 93.25 (21.0 days of usage out). (check <code>stock_counts.balance</code>)</li>
+</ol>
+<p><strong>Owner:</strong> Store Operations (contact: Closing shift lead)</p>
+<p>The business itself probably didn&#x27;t change: the number moved because of the data.</p>
+<p><strong>Rows behind it</strong></p>
+<table class='rows'><tr><th>ingredient_id</th><th>ingredient_name</th><th>unit</th><th>counted</th><th>expected</th><th>gap_days</th></tr><tr><td>I08</td><td>Coffee beans</td><td>kg</td><td>18.52</td><td>93.25</td><td>20.98</td></tr></table>
+<p><strong>Suggested next step:</strong> Recount the flagged items, and check yesterday&#x27;s count, before trusting today&#x27;s food cost.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260211-S4">
+      <td>Wed 11 Feb</td>
+      <td>S4</td>
+      <td><span class="tier" style="background:#2a9d8f">explained</span></td>
+      <td>Food cost at Docklands (S4) dropped to -95.5% (usual 29.9%)<br><code>stock_counts.range.on_hand_qty</code>
+        <details><summary>Report</summary><div class="report"><h3>Food cost at Docklands (S4) dropped to -95.5% (usual 29.9%)</h3>
+<p><strong>Docklands (S4) · Wed 11 Feb 2026 · Explained</strong> (incident 20260211-S4)</p>
+<p><strong>What moved</strong></p>
+<ul>
+<li>Food cost fell to -95.5% against a usual 29.9% (robust z -83.9).</li>
+</ul>
+<p><strong>Most likely cause</strong></p>
+<ol>
+<li>1 of 25 rows have on_hand_qty out of range. For example on_hand_qty = 83.2 (expected at most 56.4). (check <code>stock_counts.range.on_hand_qty</code>)</li>
+</ol>
+<p><strong>Owner:</strong> Store Operations (contact: Closing shift lead)</p>
+<p>The business itself probably didn&#x27;t change: the number moved because of the data.</p>
+<p><strong>Rows behind it</strong></p>
+<table class='rows'><tr><th>store_id</th><th>ingredient_id</th><th>on_hand_qty</th><th>unit</th></tr><tr><td>S4</td><td>I08</td><td>83.2</td><td>kg</td></tr></table>
+<p><strong>Suggested next step:</strong> Check the flagged rows with Store Operations, correct them at the source and re-run the day.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260209-S2">
+      <td>Mon 09 Feb</td>
+      <td>S2</td>
+      <td><span class="tier" style="background:#2a9d8f">explained</span></td>
+      <td>Data issue at Carlton (S2), no effect on the dashboard<br><code>pos_sales.distribution.sale_hour</code>
+        <details><summary>Report</summary><div class="report"><h3>Data issue at Carlton (S2), no effect on the dashboard</h3>
+<p><strong>Carlton (S2) · Mon 09 Feb 2026 · Explained</strong> (incident 20260209-S2)</p>
+<p><strong>Most likely cause</strong></p>
+<ol>
+<li>S2&#x27;s sales by hour look unlike its usual day (distance 1.00). Busiest hour is 23:00 instead of 08:00. (check <code>pos_sales.distribution.sale_hour</code>)</li>
+</ol>
+<p><strong>Owner:</strong> Store Operations (contact: Store manager)</p>
+<p><strong>Suggested next step:</strong> Check the till&#x27;s clock and time zone setting with Store Operations.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260209-S4">
+      <td>Mon 09 Feb</td>
+      <td>S4</td>
+      <td><span class="tier" style="background:#2a9d8f">explained</span></td>
+      <td>Data issue at Docklands (S4), no effect on the dashboard<br><code>stock_counts.balance</code>
+        <details><summary>Report</summary><div class="report"><h3>Data issue at Docklands (S4), no effect on the dashboard</h3>
+<p><strong>Docklands (S4) · Mon 09 Feb 2026 · Explained</strong> (incident 20260209-S4)</p>
+<p><strong>Most likely cause</strong></p>
+<ol>
+<li>1 ingredient at S4 doesn&#x27;t add up: counted stock differs from yesterday&#x27;s count plus deliveries, minus sales usage and waste. Worst is flour: counted 0.01 kg, expected about -0.79 (0.8 days of usage out). (check <code>stock_counts.balance</code>)</li>
+</ol>
+<p><strong>Owner:</strong> Store Operations (contact: Closing shift lead)</p>
+<p><strong>Rows behind it</strong></p>
+<table class='rows'><tr><th>ingredient_id</th><th>ingredient_name</th><th>unit</th><th>counted</th><th>expected</th><th>gap_days</th></tr><tr><td>I24</td><td>Flour</td><td>kg</td><td>0.01</td><td>-0.79</td><td>0.771</td></tr></table>
+<p><strong>Suggested next step:</strong> Recount the flagged items, and check yesterday&#x27;s count, before trusting today&#x27;s food cost.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260207-S1">
+      <td>Sat 07 Feb</td>
+      <td>S1</td>
+      <td><span class="tier" style="background:#2a9d8f">explained</span></td>
+      <td>Food cost at Fitzroy (S1) jumped to 1,840.8% (usual 29.9%)<br><code>deliveries.accepted_values.unit</code>
+        <details><summary>Report</summary><div class="report"><h3>Food cost at Fitzroy (S1) jumped to 1,840.8% (usual 29.9%)</h3>
+<p><strong>Fitzroy (S1) · Sat 07 Feb 2026 · Explained</strong> (incident 20260207-S1)</p>
+<p><strong>What moved</strong></p>
+<ul>
+<li>Food cost rose to 1,840.8% against a usual 29.9% (robust z +1213.1).</li>
+</ul>
+<p><strong>Most likely cause</strong></p>
+<ol>
+<li>3 of 11 rows have unit outside kg, L, each (found g). (check <code>deliveries.accepted_values.unit</code>)</li>
+</ol>
+<p><strong>Owner:</strong> Purchasing (contact: Purchasing officer)</p>
+<p>The business itself probably didn&#x27;t change: the number moved because of the data.</p>
+<p><strong>Rows behind it</strong></p>
+<table class='rows'><tr><th>delivery_line_id</th><th>delivery_id</th><th>store_id</th><th>supplier_id</th><th>ingredient_id</th><th>qty</th><th>unit</th><th>unit_cost_cents</th></tr><tr><td>DL-20260207-S1-I04</td><td>DV-20260207-S1-SUP1</td><td>S1</td><td>SUP1</td><td>I04</td><td>800</td><td>g</td><td>2357</td></tr><tr><td>DL-20260207-S1-I06</td><td>DV-20260207-S1-SUP1</td><td>S1</td><td>SUP1</td><td>I06</td><td>1900</td><td>g</td><td>3035</td></tr><tr><td>DL-20260207-S1-I07</td><td>DV-20260207-S1-SUP1</td><td>S1</td><td>SUP1</td><td>I07</td><td>1500</td><td>g</td><td>3338</td></tr></table>
+<p><strong>Suggested next step:</strong> Ask Purchasing to confirm the unit and correct the file. Numbers built on it are wrong.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260207-S2">
+      <td>Sat 07 Feb</td>
+      <td>S2</td>
+      <td><span class="tier" style="background:#2a9d8f">explained</span></td>
+      <td>Food cost at Carlton (S2) jumped to 1,937.8% (usual 30.1%)<br><code>deliveries.accepted_values.unit</code>
+        <details><summary>Report</summary><div class="report"><h3>Food cost at Carlton (S2) jumped to 1,937.8% (usual 30.1%)</h3>
+<p><strong>Carlton (S2) · Sat 07 Feb 2026 · Explained</strong> (incident 20260207-S2)</p>
+<p><strong>What moved</strong></p>
+<ul>
+<li>Food cost rose to 1,937.8% against a usual 30.1% (robust z +1266.5).</li>
+</ul>
+<p><strong>Most likely cause</strong></p>
+<ol>
+<li>3 of 11 rows have unit outside kg, L, each (found g). (check <code>deliveries.accepted_values.unit</code>)</li>
+</ol>
+<p><strong>Owner:</strong> Purchasing (contact: Purchasing officer)</p>
+<p>The business itself probably didn&#x27;t change: the number moved because of the data.</p>
+<p><strong>Rows behind it</strong></p>
+<table class='rows'><tr><th>delivery_line_id</th><th>delivery_id</th><th>store_id</th><th>supplier_id</th><th>ingredient_id</th><th>qty</th><th>unit</th><th>unit_cost_cents</th></tr><tr><td>DL-20260207-S2-I04</td><td>DV-20260207-S2-SUP1</td><td>S2</td><td>SUP1</td><td>I04</td><td>600</td><td>g</td><td>2310</td></tr><tr><td>DL-20260207-S2-I06</td><td>DV-20260207-S2-SUP1</td><td>S2</td><td>SUP1</td><td>I06</td><td>1700</td><td>g</td><td>2989</td></tr><tr><td>DL-20260207-S2-I07</td><td>DV-20260207-S2-SUP1</td><td>S2</td><td>SUP1</td><td>I07</td><td>1500</td><td>g</td><td>3506</td></tr></table>
+<p><strong>Suggested next step:</strong> Ask Purchasing to confirm the unit and correct the file. Numbers built on it are wrong.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260207-S3">
+      <td>Sat 07 Feb</td>
+      <td>S3</td>
+      <td><span class="tier" style="background:#2a9d8f">explained</span></td>
+      <td>Food cost at Richmond (S3) jumped to 1,761.5% (usual 30.0%)<br><code>deliveries.accepted_values.unit</code>
+        <details><summary>Report</summary><div class="report"><h3>Food cost at Richmond (S3) jumped to 1,761.5% (usual 30.0%)</h3>
+<p><strong>Richmond (S3) · Sat 07 Feb 2026 · Explained</strong> (incident 20260207-S3)</p>
+<p><strong>What moved</strong></p>
+<ul>
+<li>Food cost rose to 1,761.5% against a usual 30.0% (robust z +1153.1).</li>
+</ul>
+<p><strong>Most likely cause</strong></p>
+<ol>
+<li>3 of 11 rows have unit outside kg, L, each (found g). (check <code>deliveries.accepted_values.unit</code>)</li>
+</ol>
+<p><strong>Owner:</strong> Purchasing (contact: Purchasing officer)</p>
+<p>The business itself probably didn&#x27;t change: the number moved because of the data.</p>
+<p><strong>Rows behind it</strong></p>
+<table class='rows'><tr><th>delivery_line_id</th><th>delivery_id</th><th>store_id</th><th>supplier_id</th><th>ingredient_id</th><th>qty</th><th>unit</th><th>unit_cost_cents</th></tr><tr><td>DL-20260207-S3-I04</td><td>DV-20260207-S3-SUP1</td><td>S3</td><td>SUP1</td><td>I04</td><td>800</td><td>g</td><td>2315</td></tr><tr><td>DL-20260207-S3-I06</td><td>DV-20260207-S3-SUP1</td><td>S3</td><td>SUP1</td><td>I06</td><td>2000</td><td>g</td><td>2993</td></tr><tr><td>DL-20260207-S3-I07</td><td>DV-20260207-S3-SUP1</td><td>S3</td><td>SUP1</td><td>I07</td><td>2000</td><td>g</td><td>3355</td></tr></table>
+<p><strong>Suggested next step:</strong> Ask Purchasing to confirm the unit and correct the file. Numbers built on it are wrong.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260207-S4">
+      <td>Sat 07 Feb</td>
+      <td>S4</td>
+      <td><span class="tier" style="background:#2a9d8f">explained</span></td>
+      <td>Food cost at Docklands (S4) jumped to 1,579.0% (usual 30.1%)<br><code>deliveries.accepted_values.unit</code>
+        <details><summary>Report</summary><div class="report"><h3>Food cost at Docklands (S4) jumped to 1,579.0% (usual 30.1%)</h3>
+<p><strong>Docklands (S4) · Sat 07 Feb 2026 · Explained</strong> (incident 20260207-S4)</p>
+<p><strong>What moved</strong></p>
+<ul>
+<li>Food cost rose to 1,579.0% against a usual 30.1% (robust z +1030.6).</li>
+</ul>
+<p><strong>Most likely cause</strong></p>
+<ol>
+<li>3 of 11 rows have unit outside kg, L, each (found g). (check <code>deliveries.accepted_values.unit</code>)</li>
+</ol>
+<p><strong>Owner:</strong> Purchasing (contact: Purchasing officer)</p>
+<p>The business itself probably didn&#x27;t change: the number moved because of the data.</p>
+<p><strong>Rows behind it</strong></p>
+<table class='rows'><tr><th>delivery_line_id</th><th>delivery_id</th><th>store_id</th><th>supplier_id</th><th>ingredient_id</th><th>qty</th><th>unit</th><th>unit_cost_cents</th></tr><tr><td>DL-20260207-S4-I04</td><td>DV-20260207-S4-SUP1</td><td>S4</td><td>SUP1</td><td>I04</td><td>600</td><td>g</td><td>2327</td></tr><tr><td>DL-20260207-S4-I06</td><td>DV-20260207-S4-SUP1</td><td>S4</td><td>SUP1</td><td>I06</td><td>1400</td><td>g</td><td>2993</td></tr><tr><td>DL-20260207-S4-I07</td><td>DV-20260207-S4-SUP1</td><td>S4</td><td>SUP1</td><td>I07</td><td>900</td><td>g</td><td>3293</td></tr></table>
+<p><strong>Suggested next step:</strong> Ask Purchasing to confirm the unit and correct the file. Numbers built on it are wrong.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260205-S3">
+      <td>Thu 05 Feb</td>
+      <td>S3</td>
+      <td><span class="tier" style="background:#2a9d8f">explained</span></td>
+      <td>Data issue at Richmond (S3), no effect on the dashboard<br><code>pos_sales.freshness</code>
+        <details><summary>Report</summary><div class="report"><h3>Data issue at Richmond (S3), no effect on the dashboard</h3>
+<p><strong>Richmond (S3) · Thu 05 Feb 2026 · Explained</strong> (incident 20260205-S3)</p>
+<p><strong>Most likely cause</strong></p>
+<ol>
+<li>pos_sales_S3.csv landed at 07:15, 75 minutes after the 06:00 deadline. (check <code>pos_sales.freshness</code>)</li>
+</ol>
+<p><strong>Owner:</strong> Store Operations (contact: Store manager)</p>
+<p><strong>Suggested next step:</strong> Nothing to fix today: the file was loaded. If it keeps happening, raise the deadline with Store Operations.</p></div></details>
+      </td>
+    </tr>
+    
+    <tr id="20260204-S1">
+      <td>Wed 04 Feb</td>
+      <td>S1</td>
+      <td><span class="tier" style="background:#2a9d8f">explained</span></td>
+      <td>Revenue at Fitzroy (S1) jumped to $10,563 (usual $4,948)<br><code>pos_sales.unique.line_id</code>
+        <details><summary>Report</summary><div class="report"><h3>Revenue at Fitzroy (S1) jumped to $10,563 (usual $4,948)</h3>
+<p><strong>Fitzroy (S1) · Wed 04 Feb 2026 · Explained</strong> (incident 20260204-S1)</p>
+<p><strong>What moved</strong></p>
+<ul>
+<li>Average order value rose to $32.50 against a usual $15.66 (robust z +21.5).</li>
+<li>Food cost fell to 15.0% against a usual 30.2% (robust z -10.1).</li>
+<li>Revenue rose to $10,563 against a usual $4,948 (robust z +22.7).</li>
+<li>Waste fell to 0.5% against a usual 1.1% (robust z -3.8).</li>
+</ul>
+<p><strong>Most likely cause</strong></p>
+<ol>
+<li>499 of 998 rows repeat an existing line_id. (check <code>pos_sales.unique.line_id</code>)</li>
+</ol>
+<p><strong>Owner:</strong> Store Operations (contact: Store manager)</p>
+<p>The business itself probably didn&#x27;t change: the number moved because of the data.</p>
+<p><strong>Rows behind it</strong></p>
+<table class='rows'><tr><th>line_id</th><th>copies</th></tr><tr><td>S1-20260204-00000</td><td>2</td></tr><tr><td>S1-20260204-00001</td><td>2</td></tr><tr><td>S1-20260204-00002</td><td>2</td></tr></table>
+<p><strong>Suggested next step:</strong> Remove the duplicate load and re-run the day. The dashboard double-counts until then.</p></div></details>
+      </td>
+    </tr>
+    
+  </table>
+  <footer>Generated by <code>dqs report</code> from the replay's DuckDB file.</footer>
+</main>
+</body>
+</html>

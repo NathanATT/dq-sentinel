@@ -147,5 +147,31 @@ def eval_(
         raise typer.Exit(1)
 
 
+@app.command()
+def report(
+    profile: str = typer.Option("standard"),
+    db: Path = typer.Option(None),
+    out: Path = typer.Option(None, help="HTML file (default out/<profile>/scorecard.html)."),
+) -> None:
+    """Write the one-page HTML scorecard."""
+    from dq_sentinel.scorecard import build_scorecard
+
+    out = out or DEFAULT_OUT / profile / "scorecard.html"
+    typer.echo(f"Wrote {build_scorecard(_db(profile, db), out, profile)}")
+
+
+@app.command()
+def dictionary(
+    out: Path = typer.Option(Path("docs/data-dictionary.md"), help="Markdown file to write."),
+) -> None:
+    """Write the data dictionary from the contracts."""
+    from dq_sentinel.contracts import load_contracts
+    from dq_sentinel.dictionary import render_dictionary
+
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(render_dictionary(load_contracts()))
+    typer.echo(f"Wrote {out}")
+
+
 if __name__ == "__main__":
     app()
