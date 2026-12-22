@@ -37,7 +37,7 @@ class Thresholds:
     min_baseline_points: int = 3
     # The MAD is never allowed below this share of the median, so a very steady
     # series doesn't turn ordinary noise into an alert.
-    mad_floor_share: float = 0.03
+    mad_floor_share: float = 0.05
 
     # Range checks: a value is out of range when it sits outside
     # [P1 / range_factor, P99 * range_factor] of the key's recent clean history.
@@ -48,8 +48,8 @@ class Thresholds:
     row_share_fail: float = 0.005
 
     # Hour-of-day profile: total variation distance from the baseline profile.
-    distribution_warn: float = 0.15
-    distribution_fail: float = 0.25
+    distribution_warn: float = 0.20
+    distribution_fail: float = 0.35
     distribution_min_rows: int = 50
 
     # Stock balance: gap between counted and expected stock, as a share of the
