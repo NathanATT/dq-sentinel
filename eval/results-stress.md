@@ -14,17 +14,17 @@ Seed 20261222. 90 days of data from 05 Jan 2026; scored from 02 Feb to 04 Apr 20
 
 | Incident type | Planted | Detected | Moves a metric | Cause ranked first | Tiers (per store-day) |
 |---|---|---|---|---|---|
-| duplicate file | 5 | 5 | 5 | 5 of 5 | 3 explained, 2 probable |
+| duplicate file | 5 | 5 | 5 | 3 of 5 | 3 explained, 2 probable |
 | late file | 4 | 4 | 0 | - | 4 explained, 1 probable |
 | missing feed | 6 | 6 | 6 | 6 of 6 | 7 explained |
 | null products | 5 | 5 | 0 | - | 5 explained |
-| price error | 7 | 7 | 7 | 6 of 7 | 3 explained, 4 probable |
+| price error | 7 | 7 | 7 | 4 of 7 | 3 explained, 4 probable |
 | schema drift | 3 | 3 | 3 | 3 of 3 | 6 explained |
-| stock miskey | 4 | 4 | 4 | 3 of 4 | 7 explained, 1 probable |
+| stock miskey | 4 | 4 | 4 | 4 of 4 | 7 explained, 1 probable |
 | timezone shift | 5 | 5 | 0 | - | 4 explained, 1 probable |
-| unit change | 2 | 2 | 2 | 1 of 2 | 7 explained, 1 probable |
+| unit change | 2 | 2 | 2 | 2 of 2 | 7 explained, 1 probable |
 | unknown products | 2 | 2 | 0 | - | 2 explained |
-| waste unit | 5 | 5 | 5 | 3 of 5 | 3 explained, 2 probable |
+| waste unit | 5 | 5 | 5 | 5 of 5 | 3 explained, 2 probable |
 
 ## Decoys (real business changes)
 
@@ -53,8 +53,8 @@ Seed 20261222. 90 days of data from 05 Jan 2026; scored from 02 Feb to 04 Apr 20
 
 ## Misses
 
-- Cause not ranked first: INC03
-- Cause not ranked first: INC20
-- Cause not ranked first: INC23
-- Cause not ranked first: INC30
-- Cause not ranked first: INC31
+- Cause not ranked first: INC01 duplicate file (S1, 2026-02-04): shares the store-day with INC28, INC30; tier probable, listed as cause 2.
+- Cause not ranked first: INC31 price error (S3, 2026-03-20): shares the store-day with INC20, INC39; tier probable, listed as cause 3.
+- Cause not ranked first: INC37 price error (S4, 2026-02-07): shares the store-day with INC03; tier probable, listed as cause 3.
+- Cause not ranked first: INC39 duplicate file (S3, 2026-03-20): shares the store-day with INC20, INC31; tier probable, listed as cause 2.
+- Cause not ranked first: INC48 price error (S3, 2026-03-27): shares the store-day with INC23; tier probable, listed as cause 2.

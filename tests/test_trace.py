@@ -24,6 +24,8 @@ def test_lineage_reaches_source_columns() -> None:
     assert "pos_sales.unit_price_cents" in cols  # through revenue
     assert "pos_sales.sale_ts" not in cols
     assert LINEAGE.source_tables("revenue_cents") == {"pos_sales": 1}
+    assert LINEAGE.source_columns("food_cost_pct")["pos_sales.qty"] == 3
+    assert LINEAGE.source_columns("food_cost_pct")["deliveries.qty"] == 2
 
 
 def test_duplicate_file_is_explained_by_the_unique_check() -> None:
@@ -85,3 +87,14 @@ def test_a_lone_warning_without_metric_impact_is_explained() -> None:
     t = trace(DAY, "S1", [chk("pos_sales.freshness", "warn", rows=0)], [], LINEAGE)
     assert t.tier == EXPLAINED
     assert not t.moved_metrics
+
+
+def test_two_problems_at_once_rank_the_one_behind_the_biggest_move_first() -> None:
+    checks = [chk("pos_sales.range.unit_price_cents"), chk("deliveries.range.qty")]
+    alerts = [
+        MetricAlert(DAY, "S1", "revenue_cents", 2.0, 1.0, 9.0, "fail", "up"),
+        MetricAlert(DAY, "S1", "food_cost_pct", 900.0, 30.0, 600.0, "fail", "up"),
+    ]
+    t = trace(DAY, "S1", checks, alerts, LINEAGE)
+    assert t.tier == PROBABLE
+    assert t.root_cause.check_id == "deliveries.range.qty"

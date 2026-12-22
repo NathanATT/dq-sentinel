@@ -10,11 +10,18 @@ import yaml
 from dq_sentinel.config import LINEAGE_FILE
 
 SOURCES = ("pos_sales", "deliveries", "stock_counts", "waste_log")
+DENOMINATOR = " (denominator)"
 
 
 class Lineage:
     def __init__(self, graph: dict[str, list[str]]) -> None:
-        self.graph = graph
+        # node -> [(parent, step cost)]; a denominator input costs two steps.
+        self.graph = {
+            node: [
+                (p.removesuffix(DENOMINATOR), 2 if p.endswith(DENOMINATOR) else 1) for p in parents
+            ]
+            for node, parents in graph.items()
+        }
 
     @classmethod
     def load(cls, path: Path = LINEAGE_FILE) -> Lineage:
@@ -27,10 +34,10 @@ class Lineage:
         queue = deque([(start, 0)])
         while queue:
             node, dist = queue.popleft()
-            for parent in self.graph.get(node, []):
-                if parent not in seen or seen[parent] > dist + 1:
-                    seen[parent] = dist + 1
-                    queue.append((parent, dist + 1))
+            for parent, cost in self.graph.get(node, []):
+                if parent not in seen or seen[parent] > dist + cost:
+                    seen[parent] = dist + cost
+                    queue.append((parent, dist + cost))
         return seen
 
     def source_columns(self, metric: str) -> dict[str, int]:

@@ -7,6 +7,7 @@ because that is how incidents are opened.
 
 from __future__ import annotations
 
+import json
 from collections import Counter
 from dataclasses import dataclass, field
 from datetime import date, timedelta
@@ -49,6 +50,7 @@ class EvalResult:
     total_alerts: int
     missed: list[str]
     wrong_cause: list[str]
+    wrong_detail: list[str] = field(default_factory=list)
 
     @property
     def planted(self) -> int:
@@ -121,7 +123,8 @@ def evaluate(truth_path: Path, db_path: Path, profile: str = "standard") -> Eval
     ).df()
     alerts["run_date"] = alerts["run_date"].dt.date
     incidents = con.execute(
-        "SELECT incident_id, run_date, store_id, tier, root_cause_check_id, owner, report_md "
+        "SELECT incident_id, run_date, store_id, tier, root_cause_check_id, owner, report_md, "
+        "candidates "
         "FROM incident WHERE run_date >= ?",
         [first],
     ).df()
@@ -130,7 +133,8 @@ def evaluate(truth_path: Path, db_path: Path, profile: str = "standard") -> Eval
 
     covered: set[tuple[date, str]] = set()
     by_type: dict[str, TypeScore] = {}
-    decoys, missed, wrong = [], [], []
+    decoys, missed, wrong, wrong_detail = [], [], [], []
+    planted = truth[truth["kind"] == "incident"]
     for row in truth.itertuples():
         days = _days(row.start_date, row.end_date)
         stores = row.stores.split(";")
@@ -177,6 +181,7 @@ def evaluate(truth_path: Path, db_path: Path, profile: str = "standard") -> Eval
                 score.cause_first += 1
             else:
                 wrong.append(row.incident_id)
+                wrong_detail.append(_why_wrong(row, keys, expected, by_id, planted))
 
     def flagged_days(level: str) -> set[tuple[date, str, str]]:
         out: set[tuple[date, str, str]] = set()
@@ -212,7 +217,37 @@ def evaluate(truth_path: Path, db_path: Path, profile: str = "standard") -> Eval
         total_alerts=total_alerts,
         missed=missed,
         wrong_cause=wrong,
+        wrong_detail=wrong_detail,
     )
+
+
+def _why_wrong(row, keys, expected, by_id, planted) -> str:
+    """Say what happened to an incident whose cause wasn't ranked first."""
+    head = f"{row.incident_id} {row.type.replace('_', ' ')} ({row.stores}, {row.start_date})"
+    others = planted[
+        (planted["start_date"] <= row.end_date)
+        & (planted["end_date"] >= row.start_date)
+        & planted["stores"].apply(lambda s: bool(set(s.split(";")) & set(row.stores.split(";"))))
+        & (planted["incident_id"] != row.incident_id)
+    ]["incident_id"].tolist()
+    found = [by_id.loc[k] for k in keys if k in by_id.index]
+    if not found:
+        return f"{head}: no incident opened."
+    listed = [
+        inc
+        for inc in found
+        if inc["tier"] == "probable" and set(json.loads(inc["candidates"])) & expected
+    ]
+    if others and len(listed) == len(found):
+        ranks = [
+            next(i for i, c in enumerate(json.loads(inc["candidates"]), 1) if c in expected)
+            for inc in listed
+        ]
+        return (
+            f"{head}: shares the store-day with {', '.join(others)}; tier probable, "
+            f"listed as cause {', '.join(map(str, ranks))}."
+        )
+    return f"{head}: ranked first was {found[0]['root_cause_check_id']} ({found[0]['tier']})."
 
 
 def to_markdown(r: EvalResult) -> str:
@@ -261,5 +296,5 @@ def to_markdown(r: EvalResult) -> str:
     if r.missed or r.wrong_cause:
         lines += ["", "## Misses", ""]
         lines += [f"- Not detected at the expected level: {i}" for i in r.missed]
-        lines += [f"- Cause not ranked first: {i}" for i in r.wrong_cause]
+        lines += [f"- Cause not ranked first: {d}" for d in r.wrong_detail]
     return "\n".join(lines) + "\n"

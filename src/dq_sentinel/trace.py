@@ -7,8 +7,9 @@
    counts as a cause when none of those sources failed its own checks.
 3. If metrics moved, keep only checks on columns the lineage says those metrics
    are built from.
-4. Rank what is left (severity, distance in the lineage, how specific the check
-   is) and assign a tier:
+4. Rank what is left: failures before warnings, then the check closest in the
+   lineage to the metric that moved most, then closest to any moved metric,
+   then the most specific kind of check. Then assign a tier:
 
    explained     one source fails, and the direction fits (with no metric moved,
                  one source with a warning or failure is enough)
@@ -53,11 +54,13 @@ COUNT_METRICS = {"revenue_cents", "covers"}
 class Candidate:
     check: CheckResult
     distance: int | None
+    distance_to_biggest: int | None = None
 
     @property
     def rank_key(self) -> tuple:
         return (
             0 if self.check.status == "fail" else 1,
+            self.distance_to_biggest if self.distance_to_biggest is not None else 99,
             self.distance if self.distance is not None else 99,
             SPECIFICITY.index(self.check.kind),
             -(self.check.failed_rows or 0),
@@ -122,7 +125,11 @@ def trace(
         possible.append(c)
 
     if alerts:
-        scored = [Candidate(c, _distance(c, alerts, lineage)) for c in possible]
+        biggest = max(alerts, key=lambda a: (abs(a.robust_z), a.metric))
+        scored = [
+            Candidate(c, _distance(c, alerts, lineage), _distance(c, [biggest], lineage))
+            for c in possible
+        ]
         candidates = [c for c in scored if c.distance is not None]
     else:
         candidates = [Candidate(c, None) for c in possible]

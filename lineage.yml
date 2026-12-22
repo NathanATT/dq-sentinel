@@ -5,9 +5,9 @@
 
 daily_store_kpis.revenue_cents: [pos_sales.qty, pos_sales.unit_price_cents]
 daily_store_kpis.covers: [pos_sales.order_id]
-daily_store_kpis.avg_ticket_cents: [daily_store_kpis.revenue_cents, daily_store_kpis.covers]
-daily_store_kpis.food_cost_pct: [food_cost_value, daily_store_kpis.revenue_cents]
-daily_store_kpis.waste_pct: [waste_value, daily_store_kpis.revenue_cents]
+daily_store_kpis.avg_ticket_cents: [daily_store_kpis.revenue_cents, daily_store_kpis.covers (denominator)]
+daily_store_kpis.food_cost_pct: [food_cost_value, daily_store_kpis.revenue_cents (denominator)]
+daily_store_kpis.waste_pct: [waste_value, daily_store_kpis.revenue_cents (denominator)]
 
 food_cost_value: [stock_counts.on_hand_qty, stock_counts.unit, deliveries.qty, deliveries.unit, unit_cost]
 waste_value: [waste_log.qty, waste_log.unit, unit_cost]
