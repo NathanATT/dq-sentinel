@@ -192,17 +192,32 @@ file name. The [data dictionary](docs/data-dictionary.md) is generated from them
 
 ## Run it
 
+Needs Python 3.11 or newer. Paste the block as is: it has no comments, so it works in zsh too.
+
 ```bash
-pip install -e ".[dev]"
-dqs generate                 # synthetic dataset in data/standard
-dqs run                      # replay 90 days -> out/standard/dq.duckdb
-dqs eval --strict            # score against the ground truth -> eval/results-standard.md
-dqs incidents                # list incidents
-dqs explain 20260207-S2      # one report, with every check flagged that day
-dqs report                   # out/standard/scorecard.html (add --preview x.svg for a picture)
-dqs dictionary               # docs/data-dictionary.md
+pip install -c requirements-lock.txt -e ".[dev]"
+dqs generate
+dqs run
+dqs eval --strict
+dqs incidents
+dqs explain 20260207-S2
+dqs report
+dqs dictionary
 pytest -q
 ```
+
+What each step does:
+
+- `pip install -c requirements-lock.txt ...` installs the exact library versions CI uses, so
+  your numbers match the README.
+- `dqs generate` writes the synthetic dataset to `data/standard`.
+- `dqs run` replays the 90 days into `out/standard/dq.duckdb`.
+- `dqs eval --strict` scores the run against the ground truth and writes
+  `eval/results-standard.md`.
+- `dqs incidents` lists every incident; `dqs explain 20260207-S2` prints one report with every
+  check flagged that day.
+- `dqs report` writes `out/standard/scorecard.html`; add `--preview x.svg` for a picture.
+- `dqs dictionary` rewrites `docs/data-dictionary.md` from the contracts.
 
 Add `--profile stress` to `generate`, `run` and `eval` for the harder dataset. Every threshold is
 in [config.py](src/dq_sentinel/config.py). CI runs lint and tests, checks the generator is
