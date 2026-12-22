@@ -155,7 +155,7 @@ def accepted_values(ctx: Context, check: Check) -> list[CheckResult]:
                 failed_rows=bad,
                 total_rows=total,
                 message=(
-                    f"{bad} of {total} rows have a {col} outside {', '.join(values)} "
+                    f"{bad} of {total} rows have {col} outside {', '.join(values)} "
                     f"(found {', '.join(found)})."
                     if bad
                     else ""

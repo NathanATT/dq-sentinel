@@ -32,7 +32,7 @@ columns:
     description: Quantity on hand at close, in the ingredient's unit.
     checks:
       - not_null
-      - range: {key: [store_id, ingredient_id]}
+      - range: {key: [store_id, ingredient_id], side: upper}
   - name: unit
     type: text
     description: Unit of the count.

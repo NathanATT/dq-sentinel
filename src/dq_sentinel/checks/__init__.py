@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from dq_sentinel.checks import structural
+from dq_sentinel.checks import structural, values
 from dq_sentinel.checks.base import CheckResult, Context
 
 CheckFn = Callable[[Context, object], list[CheckResult]]
@@ -14,6 +14,9 @@ REGISTRY: dict[str, CheckFn] = {
     "not_null": structural.not_null,
     "unique": structural.unique,
     "accepted_values": structural.accepted_values,
+    "freshness": values.freshness,
+    "referential": values.referential,
+    "range": values.range_,
 }
 
 

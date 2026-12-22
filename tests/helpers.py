@@ -8,6 +8,7 @@ import pandas as pd
 
 from dq_sentinel.checks.base import STORE_IDS, Context
 from dq_sentinel.contracts import load_contracts
+from dq_sentinel.generate import reference as ref
 from dq_sentinel.pipeline.land import STAGING, LandedFile
 from dq_sentinel.pipeline.warehouse import connect
 
@@ -51,7 +52,14 @@ def landed(source: str, day: date = DAY, **kw) -> list[LandedFile]:
 
 def make_ctx(day: date = DAY, landed_files=None, day_index: int = 60, **tables) -> Context:
     con = connect()
-    for name, df in tables.items():
+    reference = {
+        "stores": ref.stores_frame(),
+        "suppliers": ref.suppliers_frame(),
+        "ingredients": ref.ingredients_frame(),
+        "products": ref.products_frame(),
+        "recipes": ref.recipes_frame(),
+    }
+    for name, df in [*reference.items(), *tables.items()]:
         con.register("tmp_df", df)
         cols = ", ".join(df.columns)
         con.execute(f"INSERT INTO {name} ({cols}) SELECT {cols} FROM tmp_df")

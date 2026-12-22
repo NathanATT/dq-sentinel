@@ -33,7 +33,7 @@ columns:
     description: Quantity wasted, in the ingredient's unit.
     checks:
       - not_null
-      - range: {key: ingredient_id}
+      - range: {key: ingredient_id, side: upper}
   - name: unit
     type: text
     description: Unit of the quantity.
