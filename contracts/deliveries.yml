@@ -1,0 +1,56 @@
+table: deliveries
+description: Supplier deliveries to each store, from the suppliers' delivery dockets.
+grain: One row per ingredient delivered to a store on a delivery.
+owner: Purchasing
+steward: Purchasing officer
+files: deliveries.csv, one shared file per day
+deadline: "06:00"
+scope_column: store_id
+table_checks:
+  - schema
+  - freshness
+columns:
+  - name: delivery_line_id
+    type: text
+    description: Unique id of the delivery line.
+    checks: [not_null, unique]
+  - name: delivery_id
+    type: text
+    description: The delivery docket the line is on.
+    checks: [not_null]
+  - name: store_id
+    type: text
+    description: Store that received the delivery.
+    checks:
+      - referential: {table: stores, column: store_id}
+  - name: supplier_id
+    type: text
+    description: Supplier that delivered.
+    checks:
+      - referential: {table: suppliers, column: supplier_id}
+  - name: ingredient_id
+    type: text
+    description: Ingredient delivered.
+    checks:
+      - not_null
+      - referential: {table: ingredients, column: ingredient_id}
+  - name: qty
+    type: double
+    description: Quantity delivered, in the ingredient's unit.
+    checks:
+      - not_null
+      - range: {key: ingredient_id}
+  - name: unit
+    type: text
+    description: Unit of the quantity.
+    checks:
+      - accepted_values: {values: [kg, L, each]}
+  - name: unit_cost_cents
+    type: integer
+    description: Price per unit, in cents, excluding GST.
+    checks:
+      - not_null
+      - range: {key: ingredient_id}
+  - name: delivery_date
+    type: date
+    description: Day the delivery arrived.

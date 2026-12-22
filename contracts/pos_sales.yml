@@ -1,0 +1,54 @@
+table: pos_sales
+description: Every item sold on the tills, exported nightly by each store.
+grain: One row per item line on an order.
+owner: Store Operations
+steward: Store manager
+files: pos_sales_<store_id>.csv, one per store per day
+deadline: "06:00"
+scope_column: store_id
+table_checks:
+  - schema
+  - freshness
+  - volume
+columns:
+  - name: line_id
+    type: text
+    description: Unique id of the item line.
+    checks: [not_null, unique]
+  - name: order_id
+    type: text
+    description: The order (one customer transaction) the line belongs to.
+    checks: [not_null]
+  - name: store_id
+    type: text
+    description: Store that made the sale.
+    checks:
+      - not_null
+      - referential: {table: stores, column: store_id}
+  - name: business_date
+    type: date
+    description: Trading day the sale belongs to.
+  - name: sale_ts
+    type: timestamp
+    description: Local time the order was rung up.
+    checks:
+      - not_null
+      - distribution: {label: sale_hour, of: hour}
+  - name: product_id
+    type: text
+    description: Menu item sold. Must exist in the menu master.
+    checks:
+      - not_null
+      - referential: {table: products, column: product_id}
+  - name: qty
+    type: integer
+    description: Number of that item on the line.
+    checks:
+      - not_null
+      - range: {min: 1, max: 20}
+  - name: unit_price_cents
+    type: integer
+    description: Price charged per item, in cents, including GST.
+    checks:
+      - not_null
+      - range: {key: product_id}

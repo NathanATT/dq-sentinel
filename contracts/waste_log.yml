@@ -1,0 +1,46 @@
+table: waste_log
+description: Food thrown away, logged by kitchen staff during the day.
+grain: One row per store and ingredient wasted per day.
+owner: Store Operations
+steward: Head chef
+files: waste_log.csv, one shared file per day
+deadline: "06:00"
+scope_column: store_id
+table_checks:
+  - schema
+  - freshness
+columns:
+  - name: waste_id
+    type: text
+    description: Unique id of the waste entry.
+    checks: [not_null, unique]
+  - name: store_id
+    type: text
+    description: Store that logged the waste.
+    checks:
+      - referential: {table: stores, column: store_id}
+  - name: waste_date
+    type: date
+    description: Day the waste was logged.
+  - name: ingredient_id
+    type: text
+    description: Ingredient wasted.
+    checks:
+      - not_null
+      - referential: {table: ingredients, column: ingredient_id}
+  - name: qty
+    type: double
+    description: Quantity wasted, in the ingredient's unit.
+    checks:
+      - not_null
+      - range: {key: ingredient_id}
+  - name: unit
+    type: text
+    description: Unit of the quantity.
+    checks:
+      - accepted_values: {values: [kg, L, each]}
+  - name: reason
+    type: text
+    description: Why it was thrown away.
+    checks:
+      - accepted_values: {values: [expired, damaged, overproduction, dropped]}

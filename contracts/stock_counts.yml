@@ -1,0 +1,40 @@
+table: stock_counts
+description: End-of-day stock count of every ingredient at each store.
+grain: One row per store and ingredient per day.
+owner: Store Operations
+steward: Closing shift lead
+files: stock_counts.csv, one shared file per day
+deadline: "06:00"
+scope_column: store_id
+table_checks:
+  - schema
+  - freshness
+  - unique: {label: store_ingredient, columns: [store_id, ingredient_id]}
+  - balance
+columns:
+  - name: store_id
+    type: text
+    description: Store that counted.
+    checks:
+      - not_null
+      - referential: {table: stores, column: store_id}
+  - name: count_date
+    type: date
+    description: Day of the count.
+  - name: ingredient_id
+    type: text
+    description: Ingredient counted.
+    checks:
+      - not_null
+      - referential: {table: ingredients, column: ingredient_id}
+  - name: on_hand_qty
+    type: double
+    description: Quantity on hand at close, in the ingredient's unit.
+    checks:
+      - not_null
+      - range: {key: [store_id, ingredient_id]}
+  - name: unit
+    type: text
+    description: Unit of the count.
+    checks:
+      - accepted_values: {values: [kg, L, each]}
