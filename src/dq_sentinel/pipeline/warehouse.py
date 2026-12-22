@@ -48,6 +48,11 @@ CREATE TABLE IF NOT EXISTS check_result (
 CREATE TABLE IF NOT EXISTS metric_alert (
     run_date DATE, store_id TEXT, metric TEXT, value DOUBLE, baseline DOUBLE,
     robust_z DOUBLE, severity TEXT, direction TEXT);
+
+CREATE TABLE IF NOT EXISTS incident (
+    incident_id TEXT, run_date DATE, store_id TEXT, tier TEXT, confidence TEXT,
+    root_cause_check_id TEXT, owner TEXT, headline TEXT, metrics_moved INTEGER,
+    candidates TEXT, linked_alerts TEXT, report_md TEXT);
 """
 
 REFERENCE_TABLES = ("stores", "suppliers", "ingredients", "products", "recipes")

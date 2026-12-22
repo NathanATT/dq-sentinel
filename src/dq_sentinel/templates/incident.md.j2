@@ -1,0 +1,44 @@
+## {{ headline }}
+
+**{{ where }} · {{ day }} · {{ tier_label }}** (incident {{ incident_id }})
+
+{% if alerts -%}
+**What moved**
+
+{% for a in alerts -%}
+- {{ a.text }}
+{% endfor %}
+{% endif -%}
+{% if cause -%}
+**{{ "Most likely cause" if tier != "probable" else "Possible causes, most likely first" }}**
+
+{% for c in causes -%}
+{{ loop.index }}. {{ c.message }} (check `{{ c.check_id }}`)
+{% endfor %}
+**Owner:** {{ owner }} (contact: {{ steward }})
+
+{% if tier == "explained" and alerts -%}
+The business itself probably didn't change: the number moved because of the data.
+
+{% endif -%}
+{% if sample -%}
+**Rows behind it**
+
+| {{ sample_columns | join(" | ") }} |
+|{% for _ in sample_columns %}---|{% endfor %}
+{% for row in sample -%}
+| {{ row | join(" | ") }} |
+{% endfor %}
+{% endif -%}
+{% else -%}
+**Most likely cause**
+
+Every check on the data behind {{ "these numbers" if alerts else "this store" }} passed. The change may be real.
+{% if others %}
+Also flagged, but not an explanation:
+{% for o in others -%}
+- {{ o.message }} (check `{{ o.check_id }}`)
+{% endfor %}
+{% endif -%}
+{% endif -%}
+**Suggested next step:** {{ next_step }}

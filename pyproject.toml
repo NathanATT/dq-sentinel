@@ -29,6 +29,9 @@ dqs = "dq_sentinel.cli:app"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+dq_sentinel = ["templates/*.j2"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py311"
