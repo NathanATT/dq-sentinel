@@ -124,5 +124,28 @@ def explain(
     typer.echo("(* = counted as a possible cause)")
 
 
+@app.command(name="eval")
+def eval_(
+    profile: str = typer.Option("standard"),
+    data: Path = typer.Option(None, help="Dataset folder (default data/<profile>)."),
+    db: Path = typer.Option(None),
+    out: Path = typer.Option(None, help="Markdown file (default eval/results-<profile>.md)."),
+    strict: bool = typer.Option(False, help="Exit with an error if any goal is missed."),
+) -> None:
+    """Score the incidents against the ground truth and write the results table."""
+    from dq_sentinel.evaluate import GOALS, evaluate, to_markdown
+
+    data = data or DEFAULT_DATA / profile
+    result = evaluate(data / "ground_truth.csv", _db(profile, db), profile)
+    out = out or Path("eval") / f"results-{profile}.md"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(to_markdown(result))
+    for key, (text, ok) in result.goals().items():
+        typer.echo(f"{'PASS' if ok else 'MISS'}  {key} {GOALS[key][0]}: {text}")
+    typer.echo(f"Wrote {out}")
+    if strict and not result.all_met:
+        raise typer.Exit(1)
+
+
 if __name__ == "__main__":
     app()
