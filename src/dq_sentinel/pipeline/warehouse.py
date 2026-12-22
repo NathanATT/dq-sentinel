@@ -44,6 +44,10 @@ CREATE TABLE IF NOT EXISTS check_result (
     run_date DATE, check_id TEXT, source TEXT, kind TEXT, scope TEXT, status TEXT,
     observed DOUBLE, expected TEXT, failed_rows INTEGER, total_rows INTEGER,
     message TEXT, sample_json TEXT);
+
+CREATE TABLE IF NOT EXISTS metric_alert (
+    run_date DATE, store_id TEXT, metric TEXT, value DOUBLE, baseline DOUBLE,
+    robust_z DOUBLE, severity TEXT, direction TEXT);
 """
 
 REFERENCE_TABLES = ("stores", "suppliers", "ingredients", "products", "recipes")

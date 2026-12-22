@@ -38,6 +38,8 @@ class Thresholds:
     # The MAD is never allowed below this share of the median, so a very steady
     # series doesn't turn ordinary noise into an alert.
     mad_floor_share: float = 0.05
+    # Logged waste is noisy day to day, so its metric gets a wider floor.
+    waste_mad_floor_share: float = 0.15
 
     # Range checks: a value is out of range when it sits outside
     # [P1 / range_factor, P99 * range_factor] of the key's recent clean history.
