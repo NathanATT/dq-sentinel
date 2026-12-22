@@ -14,12 +14,50 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -e ".[dev]"
+      - run: pip install -c requirements-lock.txt -e ".[dev]"
 
       - name: Lint
         run: |
           ruff check .
           ruff format --check .
 
-      - name: Unit tests
+      - name: Unit tests (one fixture per check type)
         run: pytest -q
+
+      - name: Generator is reproducible byte for byte
+        run: |
+          dqs generate --out /tmp/a
+          dqs generate --out /tmp/b
+          diff -r /tmp/a /tmp/b
+          dqs generate
+          dqs generate --profile stress
+
+      - name: Stress dataset (detect everything, no false failures, no decoy blamed)
+        run: |
+          dqs run --profile stress
+          dqs eval --profile stress --require G1,G2,G4,G5
+
+      - name: Standard dataset (every goal must be met)
+        run: |
+          dqs run
+          dqs eval --strict
+          dqs report --out docs/scorecard.html
+          dqs dictionary
+
+      - name: Committed results, scorecard and dictionary match this run
+        run: git diff --exit-code -- eval docs
+
+      - name: Screenshot the scorecard
+        run: |
+          pip install playwright
+          playwright install --with-deps chromium
+          python scripts/screenshot.py docs/scorecard.html screenshot/scorecard.png
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-and-scorecard
+          path: |
+            eval/
+            docs/scorecard.html
+            screenshot/

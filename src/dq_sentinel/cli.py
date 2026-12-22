@@ -131,6 +131,9 @@ def eval_(
     db: Path = typer.Option(None),
     out: Path = typer.Option(None, help="Markdown file (default eval/results-<profile>.md)."),
     strict: bool = typer.Option(False, help="Exit with an error if any goal is missed."),
+    require: str = typer.Option(
+        "", help="Comma-separated goals that must be met, for example G1,G2,G4."
+    ),
 ) -> None:
     """Score the incidents against the ground truth and write the results table."""
     from dq_sentinel.evaluate import GOALS, evaluate, to_markdown
@@ -143,7 +146,11 @@ def eval_(
     for key, (text, ok) in result.goals().items():
         typer.echo(f"{'PASS' if ok else 'MISS'}  {key} {GOALS[key][0]}: {text}")
     typer.echo(f"Wrote {out}")
-    if strict and not result.all_met:
+    goals = result.goals()
+    needed = list(goals) if strict else [g.strip() for g in require.split(",") if g.strip()]
+    missed = [g for g in needed if not goals[g][1]]
+    if missed:
+        typer.echo(f"Required goals missed: {', '.join(missed)}", err=True)
         raise typer.Exit(1)
 
 
