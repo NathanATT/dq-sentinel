@@ -44,6 +44,13 @@ jobs:
           dqs report --out docs/scorecard.html --preview docs/scorecard-preview.svg
           dqs dictionary
 
+      - name: Real data (AEMO, offline from committed files, every known day right)
+        run: |
+          dqs aemo verify
+          dqs aemo run
+          dqs aemo eval --strict
+          dqs aemo chart --day 2024-12-09
+
       - name: Committed results, scorecard and dictionary match this run
         run: git diff --exit-code -- eval docs
 
@@ -53,5 +60,6 @@ jobs:
           name: eval-and-scorecard
           path: |
             eval/
+            docs/aemo-demand-2024-12-09.svg
             docs/scorecard.html
             docs/scorecard-preview.svg
