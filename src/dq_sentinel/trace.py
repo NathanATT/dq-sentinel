@@ -32,11 +32,16 @@ CONFIDENCE = {EXPLAINED: "high", PROBABLE: "medium", REVIEW: "low"}
 SYMPTOMS = {"volume"}
 DERIVED = {"balance"}
 # Checks about whole rows or whole files relate to every column of their table.
-TABLE_LEVEL = {"schema", "freshness", "unique", "volume", "balance"}
+TABLE_LEVEL = {"schema", "freshness", "unique", "volume", "balance", "completeness", "interval"}
 SPECIFICITY = [
     "schema",
     "freshness",
+    "completeness",
+    "interval",
     "unique",
+    "market_limits",
+    "step",
+    "stuck",
     "accepted_values",
     "range",
     "referential",

@@ -207,6 +207,70 @@ def aemo_fetch(
     typer.echo(f"Fetched {len(rows)} files, {sum(r.rows for r in rows):,} intervals.")
 
 
+AEMO_DB = DEFAULT_OUT / "aemo" / "dq.duckdb"
+
+
+@aemo_app.command("run")
+def aemo_run(db: Path = typer.Option(AEMO_DB, help="DuckDB file to write.")) -> None:
+    """Check every market day in the committed AEMO files and trace what moved."""
+    from dq_sentinel.aemo.monitor import run
+
+    s = run(db)
+    tiers = ", ".join(f"{s.incidents.get(t, 0)} {t}" for t in ("explained", "probable", "review"))
+    typer.echo(
+        f"Checked {s.days:,} market days from {s.files} files ({s.intervals:,} intervals): "
+        f"{s.checks_run:,} check results, {s.checks_warned} warned, {s.checks_failed} failed, "
+        f"{s.flagged_intervals} intervals flagged as bad data, {s.metric_alerts} metric alerts.\n"
+        f"Incidents: {tiers}.\nTook {s.seconds:.1f} s. Results in {db}"
+    )
+
+
+@aemo_app.command("incidents")
+def aemo_incidents(
+    db: Path = typer.Option(AEMO_DB),
+    tier: str = typer.Option(None, help="Only this tier: explained, probable or review."),
+) -> None:
+    """List the incidents found in the real feed."""
+    incidents(profile="aemo", db=db, tier=tier)
+
+
+@aemo_app.command("explain")
+def aemo_explain(
+    incident_id: str = typer.Argument(..., help="For example 20241209-VIC1."),
+    db: Path = typer.Option(AEMO_DB),
+) -> None:
+    """Print one incident's report."""
+    import duckdb
+
+    con = duckdb.connect(str(db), read_only=True)
+    row = con.execute(
+        "SELECT report_md FROM incident WHERE incident_id = ?", [incident_id]
+    ).fetchone()
+    if row is None:
+        raise typer.BadParameter(f"No incident {incident_id}. Try `dqs aemo incidents`.")
+    typer.echo(row[0])
+
+
+@aemo_app.command("eval")
+def aemo_eval(
+    db: Path = typer.Option(AEMO_DB),
+    out: Path = typer.Option(Path("eval/results-aemo.md"), help="Markdown file to write."),
+    strict: bool = typer.Option(False, help="Exit with an error if a known day is got wrong."),
+) -> None:
+    """Score the real-feed run against days with a public record."""
+    from dq_sentinel.aemo.evaluate import evaluate, to_markdown
+
+    r = evaluate(db)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(to_markdown(r))
+    for kind in ("data_issue", "format_change", "market_event"):
+        ok, n = r.goal(kind)
+        typer.echo(f"{'PASS' if ok == n else 'MISS'}  {kind.replace('_', ' ')}: {ok} of {n}")
+    typer.echo(f"Wrote {out}")
+    if strict and any(not s.ok for s in r.scored):
+        raise typer.Exit(1)
+
+
 @aemo_app.command("verify")
 def aemo_verify() -> None:
     """Check the committed AEMO files against the manifest's checksums."""

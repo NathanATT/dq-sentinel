@@ -1,0 +1,7 @@
+# What each daily figure for the electricity feed is computed from.
+# Leaves are columns of AEMO's price and demand file, written table.column.
+
+daily_region_kpis.avg_price: [price_and_demand.rrp, price_and_demand.settlementdate]
+daily_region_kpis.peak_demand_mw: [price_and_demand.totaldemand]
+daily_region_kpis.min_demand_mw: [price_and_demand.totaldemand]
+daily_region_kpis.energy_gwh: [price_and_demand.totaldemand, price_and_demand.settlementdate]
