@@ -16,9 +16,19 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_valida
 from dq_sentinel.config import CONTRACTS_DIR
 
 ColumnType = Literal["text", "integer", "double", "date", "timestamp"]
-TableCheckKind = Literal["schema", "freshness", "volume", "balance", "unique"]
+TableCheckKind = Literal[
+    "schema", "freshness", "volume", "balance", "unique", "completeness", "interval"
+]
 ColumnCheckKind = Literal[
-    "not_null", "unique", "accepted_values", "referential", "range", "distribution"
+    "not_null",
+    "unique",
+    "accepted_values",
+    "referential",
+    "range",
+    "distribution",
+    "stuck",
+    "step",
+    "market_limits",
 ]
 
 DUCKDB_TYPES = {

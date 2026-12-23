@@ -1,0 +1,47 @@
+table: price_and_demand
+description: >-
+  AEMO's price and demand for one NEM region, one row per dispatch interval, published monthly
+  on NEMweb.
+grain: One row per region per dispatch interval (5 minutes from 1 October 2021, 30 before).
+owner: AEMO (publisher)
+steward: Market data analyst
+files: PRICE_AND_DEMAND_YYYYMM_VIC1.csv, one per region per month
+deadline: "06:00"
+scope_column: region
+table_checks:
+  - schema
+  - unique: {label: interval, columns: [region, settlementdate]}
+  - completeness
+  - interval
+columns:
+  - name: region
+    type: text
+    description: NEM region code.
+    checks:
+      - not_null
+      - accepted_values: {values: [VIC1]}
+  - name: settlementdate
+    type: timestamp
+    description: End of the dispatch interval, in market time (AEST, UTC+10, no daylight saving).
+    checks: [not_null]
+  - name: totaldemand
+    type: double
+    description: Regional demand used in dispatch, in MW.
+    checks:
+      - not_null
+      - range: {min: 0}
+      - stuck: {warn_intervals: 4, fail_intervals: 6}
+      - step: {warn_mw: 750, fail_mw: 1000}
+  - name: rrp
+    type: double
+    description: >-
+      Regional reference price, in $/MWh. Must sit between the market floor price and the market
+      price cap for the financial year.
+    checks:
+      - not_null
+      - market_limits
+  - name: periodtype
+    type: text
+    description: Always TRADE in these files.
+    checks:
+      - accepted_values: {values: [TRADE]}
