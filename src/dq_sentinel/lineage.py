@@ -14,7 +14,17 @@ DENOMINATOR = " (denominator)"
 
 
 class Lineage:
-    def __init__(self, graph: dict[str, list[str]]) -> None:
+    """`sources` are the tables whose columns count as leaves; `mart` is the table
+    a bare metric name belongs to. The defaults are the café pipeline's."""
+
+    def __init__(
+        self,
+        graph: dict[str, list[str]],
+        sources: tuple[str, ...] = SOURCES,
+        mart: str = "daily_store_kpis",
+    ) -> None:
+        self.sources = tuple(sources)
+        self.mart = mart
         # node -> [(parent, step cost)]; a denominator input costs two steps.
         self.graph = {
             node: [
@@ -24,12 +34,12 @@ class Lineage:
         }
 
     @classmethod
-    def load(cls, path: Path = LINEAGE_FILE) -> Lineage:
-        return cls(yaml.safe_load(path.read_text()))
+    def load(cls, path: Path = LINEAGE_FILE, **kw) -> Lineage:
+        return cls(yaml.safe_load(path.read_text()), **kw)
 
     def upstream(self, metric: str) -> dict[str, int]:
         """Every node above `metric`, with its distance in steps."""
-        start = metric if "." in metric else f"daily_store_kpis.{metric}"
+        start = metric if "." in metric else f"{self.mart}.{metric}"
         seen: dict[str, int] = {}
         queue = deque([(start, 0)])
         while queue:
@@ -41,7 +51,7 @@ class Lineage:
         return seen
 
     def source_columns(self, metric: str) -> dict[str, int]:
-        return {n: d for n, d in self.upstream(metric).items() if n.split(".")[0] in SOURCES}
+        return {n: d for n, d in self.upstream(metric).items() if n.split(".")[0] in self.sources}
 
     def source_tables(self, metric: str) -> dict[str, int]:
         tables: dict[str, int] = {}

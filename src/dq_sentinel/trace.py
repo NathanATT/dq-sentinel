@@ -23,7 +23,7 @@ from dataclasses import dataclass, field
 from datetime import date
 
 from dq_sentinel.checks.base import CheckResult
-from dq_sentinel.lineage import SOURCES, Lineage
+from dq_sentinel.lineage import Lineage
 from dq_sentinel.metrics import MetricAlert
 
 EXPLAINED, PROBABLE, REVIEW = "explained", "probable", "review"
@@ -120,7 +120,7 @@ def trace(
     for c in flagged:
         if c.kind in SYMPTOMS:
             continue
-        if c.kind in DERIVED and direct_sources & set(SOURCES):
+        if c.kind in DERIVED and direct_sources & set(lineage.sources):
             continue
         possible.append(c)
 
