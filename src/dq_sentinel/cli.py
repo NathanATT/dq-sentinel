@@ -271,6 +271,19 @@ def aemo_eval(
         raise typer.Exit(1)
 
 
+@aemo_app.command("chart")
+def aemo_chart(
+    day: str = typer.Option("2024-12-09", help="Market day, YYYY-MM-DD."),
+    db: Path = typer.Option(AEMO_DB),
+    out: Path = typer.Option(None, help="SVG file (default docs/aemo-demand-<day>.svg)."),
+) -> None:
+    """Draw one market day's demand with the flagged intervals marked."""
+    from dq_sentinel.aemo.chart import day_chart
+
+    out = out or Path("docs") / f"aemo-demand-{day}.svg"
+    typer.echo(f"Wrote {day_chart(db, date.fromisoformat(day), out)}")
+
+
 @aemo_app.command("verify")
 def aemo_verify() -> None:
     """Check the committed AEMO files against the manifest's checksums."""
