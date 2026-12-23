@@ -1,0 +1,57 @@
+# Real days with a public record, used to score dq-sentinel on the real feed.
+#
+# data_issue    the published data was wrong; dq-sentinel should flag the data
+# format_change the feed itself changed; dq-sentinel should notice
+# market_event  the market really moved; dq-sentinel must NOT blame the data
+#
+# Sources are public pages read on 23 December 2026. dq-sentinel never reads this
+# file while it runs: it is only used afterwards, by `dqs aemo eval`.
+
+- day: 2021-10-01
+  kind: format_change
+  what: Five-minute settlement starts. The feed goes from 48 rows a day to 288.
+  source: AEMC, Schedule 10 reliability settings page (five-minute settlement from 1 October 2021)
+
+- day: 2024-12-09
+  kind: data_issue
+  what: >-
+    Victorian demand climbs about 2,800 MW in 40 minutes on a mild afternoon, then falls 3,100 MW
+    in 5 minutes. AEMO later declared a scheduling error for 13:25 to 14:50: SCADA data for the
+    Guthega unit was flagged as suspect and NEM demand was incorrectly calculated.
+  source: >-
+    WattClarity, "Market Demand in Victoria (apparently!) drops 3,100MW in 5 minutes" (9 Dec 2024)
+    and "Suspect SCADA drove data discrepancy on 9th December 2024" (Jul 2025), quoting AEMO
+
+- day: 2025-11-06
+  kind: data_issue
+  what: Phantom demand of about 1,800 MW in Victoria around lunchtime, then gone.
+  source: WattClarity, "How often have we seen these gremlins, injecting phantom demand" (Nov 2025)
+
+- day: 2025-11-11
+  kind: data_issue
+  what: Phantom demand of about 1,130 MW in Victoria in the morning.
+  source: WattClarity, "How often have we seen these gremlins, injecting phantom demand" (Nov 2025)
+
+- day: 2024-02-13
+  kind: market_event
+  what: >-
+    Storms bring down transmission towers on the Moorabool to Sydenham 500 kV lines, Loy Yang A
+    trips, hundreds of thousands of homes lose power and the price hits the $16,600 cap.
+  source: >-
+    AEMO, preliminary report on the loss of the Moorabool - Sydenham 500 kV lines on 13 Feb 2024;
+    AER, prices above $5,000/MWh on 13, 21 and 27 February 2024
+
+- day: 2024-12-05
+  kind: market_event
+  what: A 33.2 degree day in Melbourne pushes peak demand to 7,668 MW.
+  source: Bureau of Meteorology, Melbourne daily weather observations, December 2024
+
+- day: 2025-12-25
+  kind: market_event
+  what: Christmas Day rooftop solar takes Victorian demand to a new low of 1,289 MW at 13:00.
+  source: WattClarity, "New lowest points for Market Demand in both VIC and SA on 25 Dec 2025"
+
+- day: 2026-01-27
+  kind: market_event
+  what: Heatwave. Victoria sets demand records; the feed's peak of 10,784 MW is its highest.
+  source: RenewEconomy, "Renewables to the rescue as states smash demand records" (27 Jan 2026)
