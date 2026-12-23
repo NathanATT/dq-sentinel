@@ -183,5 +183,42 @@ def dictionary(
     typer.echo(f"Wrote {out}")
 
 
+aemo_app = typer.Typer(
+    help="Real-data mode: AEMO's Victorian electricity prices and demand.",
+    no_args_is_help=True,
+)
+app.add_typer(aemo_app, name="aemo")
+
+
+@aemo_app.command("fetch")
+def aemo_fetch(
+    first: str = typer.Option("202109", "--from", help="First month, YYYYMM."),
+    last: str = typer.Option("202611", "--to", help="Last month, YYYYMM."),
+    region: str = typer.Option("VIC1", help="NEM region, for example VIC1."),
+    out: Path = typer.Option(None, help="Folder for the files (default real/aemo/raw)."),
+    manifest: bool = typer.Option(False, help="Rewrite real/aemo/manifest.csv from this download."),
+) -> None:
+    """Download the monthly price and demand files from AEMO's NEMweb (no key needed)."""
+    from dq_sentinel.aemo import fetch
+
+    rows = fetch.fetch(first, last, region, out or fetch.RAW_DIR)
+    if manifest:
+        fetch.write_manifest(rows)
+    typer.echo(f"Fetched {len(rows)} files, {sum(r.rows for r in rows):,} intervals.")
+
+
+@aemo_app.command("verify")
+def aemo_verify() -> None:
+    """Check the committed AEMO files against the manifest's checksums."""
+    from dq_sentinel.aemo import fetch
+
+    problems = fetch.verify()
+    for p in problems:
+        typer.echo(p, err=True)
+    if problems:
+        raise typer.Exit(1)
+    typer.echo(f"All {len(fetch.read_manifest())} files match the manifest.")
+
+
 if __name__ == "__main__":
     app()
